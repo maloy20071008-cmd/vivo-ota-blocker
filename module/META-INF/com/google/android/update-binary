@@ -1,0 +1,31 @@
+#!/sbin/sh
+
+#################
+# 初始化
+#################
+
+umask 022
+
+# 在加载 util_functions.sh 之前先定义 ui_print
+ui_print() { echo "$1"; }
+
+require_magisk() {
+  ui_print "! 没有检测到 Magisk 安装环境（/data/adb/magisk）"
+  ui_print "! 请使用 KernelSU / Magisk 管理器安装本模块"
+  exit 1
+}
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+[ -f /data/adb/magisk/util_functions.sh ] || require_magisk
+
+# 由 Magisk 自带安装器负责解包、设置权限并调用 customize.sh
+. /data/adb/magisk/util_functions.sh
+
+[ "${MAGISK_VER_CODE:-0}" -ge 20400 ] || require_magisk
+
+install_module
+exit 0

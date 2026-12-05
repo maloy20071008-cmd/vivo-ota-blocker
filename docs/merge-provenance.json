@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "module_version": "v1.6",
+  "license": "AGPL-3.0-only",
+  "source_archive": {
+    "name": "源码包-不可刷入-vivo-ota-block-v1.6.zip",
+    "sha256": "ff100c32617826f8bc4980d5a34e35ce3a9a2bc7868cadc48badca341075ed14"
+  },
+  "local_project": {
+    "version": "v1.2",
+    "commit": "93dc334af3ed4c89f800a555ce304968378f74ec"
+  },
+  "merge_policy": "v1.6 archive supersedes older v1.2 paths; original inputs are not modified",
+  "native_source_status": "pending",
+  "penumbra_source_match": false,
+  "original_files": {
+    ".gitattributes": "26ecefa9e88cd73f3c5f110695c03d9551b119358705b6c190aa6bd7c9f6f240",
+    ".gitignore": "22b2e1e06b083dcd9983b3273f07064807a679ca90e63b36a50a829ebd05a63a",
+    "build.sh": "3298cdbbab9128550e0feff1f2971d1cf39a94c8af1851329b27308fca63568b",
+    ".github/workflows/ci.yml": "cbd5fff05f2883f0e8b90a22ecccc24292fdbc49074bbc212b55d16bc0753dd7",
+    "docs/architecture.md": "2c95c2f0f84b752c5349aa12019bc477e9ba85e0dba9ced828621b50dffa8c78",
+    "docs/superpowers/plans/2026-08-16-vivo-ota-blocker.md": "c459ac40469b65c348df37c81d83dcba13052d85667f0e7a6f5653250a537c95",
+    "docs/superpowers/plans/2026-08-22-vivo-ksu-webui.md": "8c700269b195b72053d4273841eb8cdbb5d72bd87f98dd1a4c16e92c40b6195e",
+    "docs/superpowers/plans/2026-08-22-vivo-status-infinity.md": "9c83c5969feffe9b892f325a7b46848a78b97281ee086e7279eaf507a4e36cea",
+    "docs/superpowers/specs/2026-08-16-vivo-ota-blocker-design.md": "e64afd815fb11ba3473cbc6e548c5860b3eae6ab3082339b6308e5572941d13d",
+    "docs/superpowers/specs/2026-08-22-vivo-ota-anomaly-repair-design.md": "6cc63fcdd4c330b649654884443d283035a3b624173b465646436fb66c2ea4ce",
+    "module/config.prop": "83327c9affcb34241088e6edd7c66b5a9c1c90505228e44ac2f9fed151c81758",
+    "module/customize.sh": "fa141ecbf45896a84f78953f7964a6f8524855790013c4e3454be7ee6f23f355",
+    "module/module.prop": "727a161411491ba559418682fb40f1e52fb482427338b7c762452db600a15b9d",
+    "module/system.prop": "e57172372dc1fe117bcc754f1940b9c66cffcb11a21ae01f20b13f355909ac95",
+    "module/webui-action.sh": "33849f8d195ce68b43435e7eddff90bd90afff9f2a41fe3bc305b138c4c16ef6",
+    "module/META-INF/com/google/android/update-binary": "75a40a6a39f524f70cb130df358ff470aa9c6212ed3473d6e71728e03d395240",
+    "module/META-INF/com/google/android/updater-script": "d2b8203193a083e43ad076fde01b9c7821e0aa521e1f8077b8628fb1cdb70c60",
+    "module/lib/vivo_state.sh": "7c3cc816ce85b58f1dc1b3af00f7c92374b16ed9948e5e96726aa2cc75aded70",
+    "module/webroot/index.html": "b3367c84c8ae081e88f47a2797f4d101fdd24bf6933636263d35d79801737b2f",
+    "module/webroot/assets/app.css": "536bad8be02f5ed016e3bf79514320e5332833c3c0f84bdd0224fff22617dc88",
+    "module/webroot/assets/app.js": "3342e43addc5d680eb3b7fc08e16d9f43e516a26e1fbe41d7e473313e7ba14c2",
+    "module/webroot/assets/bg.jpg": "f26e209115302f84616632178d0625cba983bc305ddb78624879cb288a0920da",
+    "module/webroot/assets/kernelsu.js": "1da477a1fb583c31765069b361c7263ec9510e7a7b8bca66a705587daa3fdeb6",
+    "module/webroot/assets/state.js": "9b36c881b30ba6cacc19008bc704e3fe75a1d3c5be74a5632ab838e1fdbb0109",
+    "module/zygisk/arm64-v8a.so": "4c96d63e250fdc4f87286c5e9f8536accf07a292c2a61dbbcfe700ac32b2592f",
+    "scripts/deterministic_zip.py": "69793e2a3d40ca15520ad37d4f9f371aed79ac1e08ef87eb646da4c68b6874ad",
+    "tests/test_customize.sh": "b69b692529363b6a2653a9df32d5aeca5b6e5e32bd666585cbf4af1c9bc23e1a",
+    "tests/test_vivo_state.sh": "76f3b508ada26fbcc0bf88c0e6fa1f1fba441777fdedff83a31ce2c5e2410980",
+    "tests/test_webui_action.sh": "adfa7817d872cc65633422d6bec6d03abb6ea4e60522a9beddc4fbc2d1cdfd45",
+    "tests/test_webui_app.mjs": "df7f0f7a22c805a672e105b09909d93badaa6f9d010abbe50b0346cfc003f71f",
+    "tests/test_webui_static.mjs": "76f9e9a621d1822230b956c1d27edacb5aa7459c1c10c29c25d0addc3ae2b095"
+  },
+  "privacy_redactions": {
+    "reason": "local workstation paths in historical plans are replaced with TARGET/HOST_HOME before public publication",
+    "files": [
+      "docs/superpowers/plans/2026-08-16-vivo-ota-blocker.md",
+      "docs/superpowers/specs/2026-08-16-vivo-ota-blocker-design.md"
+    ]
+  }
+}

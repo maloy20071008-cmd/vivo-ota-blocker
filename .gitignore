@@ -1,0 +1,5 @@
+block_vivo_ota*.zip
+.superpowers/
+.worktrees/
+__pycache__/
+*.pyc

@@ -1,0 +1,320 @@
+:root {
+  color-scheme: dark;
+  /* 液态玻璃基底：近黑蓝，不再有海军蓝霓虹辉光 */
+  --bg-base: #0a0e1a;
+  --bg-deep: #070a12;
+  /* 单一强调色：青蓝（Apple 液态玻璃近似），克制使用 */
+  --accent: #7dd3fc;
+  --accent-strong: #a5e6ff;
+  --text: #f2f7fb;
+  --muted: #8fa3b8;
+  --line: rgb(255 255 255 / 0.14);
+  --line-soft: rgb(255 255 255 / 0.08);
+  /* 玻璃面板材质：低不透明度白 + 顶部高光 + 分层边框 */
+  --glass: rgb(255 255 255 / 0.045);
+  --glass-strong: rgb(255 255 255 / 0.075);
+  --glass-highlight: rgb(255 255 255 / 0.16);
+  --ok: #72dda3;
+  --bad: #ff9b9b;
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-full: 999px;
+  --spacer-xs: 6px;
+  --spacer-sm: 10px;
+  --spacer-md: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--text);
+  font-family: "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  background: var(--bg-base);
+}
+
+/* 液态玻璃背景：用户选择的自定义背景图 + 顶部/底部深色蒙版，
+ * 保证前景控件对比度；画面仅作为玻璃糊化后的氛围纹理。 */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(7 10 18 / 0.5) 0%, rgb(7 10 18 / 0.1) 38%, rgb(7 10 18 / 0.65) 100%),
+    url("bg.jpg") center 25% / cover no-repeat;
+}
+
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));
+}
+
+/* ===== 液态玻璃面板：圆角 26 + 顶部高光 + 内外分层边框 ===== */
+.glass-panel {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.04),
+    0 20px 44px rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(3px) saturate(120%);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+}
+
+/* 顶部高光条：液态玻璃的招牌弧光 */
+.glass-panel::before {
+  position: absolute;
+  top: 0;
+  right: 14%;
+  left: 14%;
+  height: 1px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  content: "";
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacer-md);
+  padding: 4px 6px;
+}
+
+.eyebrow {
+  margin: 0 0 var(--spacer-xs);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: clamp(1.6rem, 6vw, 2.05rem); letter-spacing: -0.03em; }
+h2 { margin-bottom: var(--spacer-xs); font-size: 1.04rem; letter-spacing: -0.01em; }
+p { color: var(--muted); line-height: 1.55; }
+
+.state-banner {
+  min-height: 44px;
+  margin: 18px 0 14px;
+  padding: var(--spacer-sm) var(--spacer-md);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  color: #000000;
+  background: var(--glass);
+  font-size: 0.88rem;
+  font-weight: 600;
+  backdrop-filter: blur(3px) saturate(120%);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+}
+
+.state-banner[data-kind="success"] { border-left-color: var(--ok); }
+.state-banner[data-kind="error"] { border-left-color: var(--bad); color: #7a2020; }
+.state-banner[data-kind="no-bridge"] { border-left-color: var(--muted); }
+
+.tab-panel { animation: panel-in 200ms ease-out; }
+.tab-panel[hidden] { display: none; }
+
+.hero-card, .about-card { padding: 20px; }
+.hero-card p:last-child, .about-card p:last-child { margin-bottom: 0; font-size: 0.95rem; font-weight: 600; color: #111111; }
+
+.section-kicker {
+  margin: 0 0 var(--spacer-xs);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.hero-card h2, .about-card h2 { margin: var(--spacer-xs) 0; font-size: 1.26rem; color: #000000; font-weight: 800; }
+
+/* ===== 控制组：一条命令一张玻璃卡，图标置左 ===== */
+.control-group {
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacer-md);
+  margin-top: 12px;
+  padding: var(--spacer-md) 17px;
+}
+
+.control-copy { display: flex; min-width: 0; align-items: center; gap: var(--spacer-md); }
+.control-copy h2 { margin-bottom: 3px; font-weight: 800; color: #000000; }
+.control-copy p { margin-bottom: 0; font-size: 0.85rem; font-weight: 600; color: #111111; }
+
+.control-symbol {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+/* ===== iOS 原生开关：灰白轨道 + 白色描边滑块 ===== */
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 31px;
+  min-width: 44px;
+  min-height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+/* 轨道：off=浅灰白（无彩色），on=系统绿；内阴影凹陷。
+ * 轨道配色即时切换（iOS 原生行为），避免 background 过渡在 WebView 里闪烁。 */
+.switch::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: #e9e9ef;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12), inset 0 -1px 2px rgb(255 255 255 / 0.6);
+  content: "";
+}
+
+/* 滑块：纯白圆 + 灰边外环 + 轻投影（悬浮感）；仅 transform 过渡（GPU 合成，不闪烁） */
+.switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.18),
+    0 0 0 3px #e3e3ea;
+  content: "";
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.44, 1);
+}
+
+.switch.is-on::before { background: #34c759; }
+.switch.is-on.is-locked::before { background: #1d9e60; }
+
+.switch.is-on::after { transform: translateX(21px); }
+.switch:disabled { cursor: not-allowed; opacity: 0.55; }
+.switch:focus-visible, .tab-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ===== 设备/关于页明细 ===== */
+.details-card, .about-list { margin-top: 12px; padding: 5px 18px; }
+.details-card > div, .about-list > div {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.details-card > div:last-child, .about-list > div:last-child { border-bottom: 0; }
+.details-card span, .about-list span, .status-label { color: #1a1a1a; font-size: 0.85rem; font-weight: 600; }
+.details-card strong, .about-list strong { overflow-wrap: anywhere; font-size: 0.9rem; text-align: right; color: #000000; font-weight: 800; }
+.about-list span { flex: 0 0 auto; white-space: nowrap; }
+
+.status-value { font-size: 1.15rem; }
+.status-value[data-status="normal"], .status-value[data-status="on"] { color: var(--ok); }
+.status-value[data-status="unknown"], .status-value[data-status="off"] { color: var(--bad); }
+
+/* ===== 底部悬浮玻璃导航 ===== */
+.bottom-nav {
+  position: fixed;
+  z-index: 2;
+  right: max(12px, calc((100vw - 540px) / 2 + 12px));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: max(12px, calc((100vw - 540px) / 2 + 12px));
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px;
+  border-width: 1px;
+}
+
+.tab-button {
+  display: flex;
+  min-width: 44px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: #3a4655;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.76rem;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.tab-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tab-button.is-active {
+  color: var(--accent-strong);
+  background: rgb(125 211 252 / 0.12);
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 降级：用户关闭透明度 / 不支持 backdrop-filter 时用实色底，去掉背景图 ===== */
+@media (prefers-reduced-transparency: reduce) {
+  .aurora { background: var(--bg-deep); }
+  .glass-panel, .state-banner {
+    background: #0d1626;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  /* 深底上恢复浅色正文 */
+  .state-banner, .control-copy h2, .control-copy p,
+  .hero-card h2, .hero-card p:last-child, .about-card h2,
+  .details-card span, .details-card strong, .about-list span, .about-list strong,
+  .tab-button { color: var(--text); }
+  .state-banner[data-kind="error"] { color: #ffd6d6; }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .aurora { background: var(--bg-deep); }
+  .glass-panel, .state-banner {
+    background: #0d1626;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .state-banner, .control-copy h2, .control-copy p,
+  .hero-card h2, .hero-card p:last-child, .about-card h2,
+  .details-card span, .details-card strong, .about-list span, .about-list strong,
+  .tab-button { color: var(--text); }
+  .state-banner[data-kind="error"] { color: #ffd6d6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

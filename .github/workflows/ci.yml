@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: License and source status
+        run: |
+          test -s LICENSE
+          grep -q "AGPL-3.0" README.md
+          grep -q "Zygisk 对应源码待补" README.md
+          python3 -c "import json; p=json.load(open('docs/merge-provenance.json')); assert p['native_source_status'] == 'pending'"
+
+      - name: Shell tests
+        run: |
+          bash tests/test_vivo_state.sh
+          bash tests/test_webui_action.sh
+          bash tests/test_customize.sh
+
+      - name: WebUI tests
+        run: |
+          node tests/test_webui_app.mjs
+          node tests/test_webui_static.mjs
+
+      - name: Build archive
+        run: bash build.sh
+
+      - name: Archive contract
+        run: |
+          archive=$(ls block_vivo_ota_*.zip)
+          unzip -Z1 "$archive" | LC_ALL=C sort > /tmp/entries.txt
+          grep -qx 'module.prop' /tmp/entries.txt
+          grep -qx 'webroot/assets/bg.jpg' /tmp/entries.txt
+          # v1.5 起 zygisk 伴生库必须进包，否则 e2ee 强开静默失效
+          grep -qx 'zygisk/arm64-v8a.so' /tmp/entries.txt
+          if grep -Eq '(^|/)(tests|scripts|docs|\.github)(/|$)' /tmp/entries.txt; then
+            echo "开发文件被打进安装包" >&2
+            exit 1
+          fi
+
+      - name: Zygisk dependencies must exist on the device
+        run: |
+          # 系统命名空间里只有 libc/libm/libdl/liblog/libc++，没有 libc++_shared.so
+          allowed='libc.so libm.so libdl.so liblog.so libc++.so'
+          for lib in $(readelf -d module/zygisk/*.so | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'); do
+            case " $allowed " in
+              *" $lib "*) ;;
+              *) echo "不可解析的依赖: $lib" >&2; exit 1 ;;
+            esac
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block-vivo-ota
+          path: block_vivo_ota_*.zip

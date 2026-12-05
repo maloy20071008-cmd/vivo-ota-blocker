@@ -1,0 +1,6 @@
+ota_enabled=1
+space_enabled=0
+device_enabled=0
+device_ui_locked=0
+integrity_enabled=1
+e2ee_enabled=1
