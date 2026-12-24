@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="vivo OTA Blocker — Block OTA updates. Keep control." width="100%">
+</p>
+
 # vivo OTA Blocker
 
 用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.8**（`versionCode=180`）。
