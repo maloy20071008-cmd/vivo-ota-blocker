@@ -2,7 +2,12 @@
 
 用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.8**（`versionCode=180`）。
 
-> **源码包不可刷入。** 只有运行 `bash build.sh` 生成的 `block_vivo_ota_v1.8.zip` 才是模块安装包；不要把 GitHub 的 Source code ZIP 直接交给模块管理器安装。
+## 下载安装
+
+- 最新安装包：[Releases](https://github.com/maloy20071008-cmd/vivo-ota-blocker/releases/latest)（下载 `block_vivo_ota_v1.8.zip` 后在 KernelSU / Magisk Manager 中安装）
+- 完整源码与更新记录：[GitHub 仓库](https://github.com/maloy20071008-cmd/vivo-ota-blocker)
+
+> **源码包不可刷入。** 只有 GitHub Releases 中的 `block_vivo_ota_v1.8.zip` 或运行 `bash build.sh` 生成的 ZIP 才是模块安装包；不要把 GitHub 自动生成的 Source code ZIP 直接交给模块管理器安装。
 
 ## 开源状态与许可证
 
