@@ -28,7 +28,7 @@
 - 设备异常、数据空间通知状态检测与对应属性配置。
 - 系统完整性相关属性伪装开关。
 - Google 更新屏蔽：合并自 block_gpsu v1.7，禁用 GMS/GSF/Play 商店的 Play 系统更新组件、放弃已暂存的 Mainline 会话并写入 Intent Firewall 规则；支持 WebUI 开关、开机自动应用、卸载时恢复。
-- KernelSU WebUI：功能开关、设备状态和作者信息；右上角支持简体中文 / English / Tiếng Việt 即时切换，并记住上次选择。
+- KernelSU WebUI：功能开关、设备状态和作者信息；右上角支持简体中文 / English / Tiếng Việt / Русский 即时切换，并记住上次选择。
 - `e2ee 强开`：通过原包预编译 Zygisk 组件调整 vivo 服务的设备风险门禁；这**不等于**重新实现加密，也不保证相关服务的安全性、可用性或所有机型兼容。
 
 ## 安装与风险

@@ -118,6 +118,7 @@ const createHarness = (bridge, storedLanguage = null) => {
     add("language-en", { language: "en" }),
     add("language-zh", { language: "zh" }),
     add("language-vi", { language: "vi" }),
+    add("language-ru", { language: "ru" }),
   ];
   const navLabelNode = add("functions-tab-label", { i18n: "nav.functions" });
   const languageSwitcher = add("language-switcher", { i18nAriaLabel: "language.groupLabel" });
@@ -365,6 +366,7 @@ for (const failure of [
   assert.equal(harness.languageButtons[0].getAttribute("aria-pressed"), "false");
   assert.equal(harness.languageButtons[1].getAttribute("aria-pressed"), "true");
   assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.languageButtons[3].getAttribute("aria-pressed"), "false");
 
   harness.languageButtons[0].click();
   assert.equal(harness.documentElement.lang, "en");
@@ -389,6 +391,18 @@ for (const failure of [
   assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "true");
   assert.equal(harness.storage.getItem("vivo_ota.language"), "vi");
 
+  harness.languageButtons[3].click();
+  assert.equal(harness.documentElement.lang, "ru");
+  assert.equal(harness.document.title, "Консоль устройства");
+  assert.equal(harness.banner.textContent, "Состояние модуля синхронизировано.");
+  assert.equal(harness.navLabelNode.textContent, "Функции");
+  assert.equal(harness.languageSwitcher.getAttribute("aria-label"), "Язык интерфейса");
+  assert.equal(harness.elements.get("#device-description").textContent, "Обнаружена ненормальная конфигурация устройства. При необходимости можно включить исправление уведомлений.");
+  assert.equal(harness.elements.get("#device-switch-note").textContent, "Для аномальных устройств доступно ручное переключение");
+  assert.equal(harness.languageButtons[3].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "ru");
+
   harness.languageButtons[1].click();
   assert.equal(harness.documentElement.lang, "zh-CN");
   assert.equal(harness.document.title, "设备控制台");
@@ -409,7 +423,22 @@ for (const failure of [
   assert.equal(harness.navLabelNode.textContent, "Chức năng");
   assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "true");
   assert.equal(harness.languageButtons[1].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.languageButtons[3].getAttribute("aria-pressed"), "false");
   assert.equal(harness.elements.get("#device-description").textContent, "Không thể xác nhận trạng thái thiết bị. Thao tác này đã được khóa an toàn.");
+}
+
+{
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec: () => Promise.resolve({ errno: 0, stdout: validStatus() }),
+    enableEdgeToEdge() {},
+    toast() {},
+  }, "ru");
+  assert.equal(harness.documentElement.lang, "ru");
+  assert.equal(harness.document.title, "Консоль устройства");
+  assert.equal(harness.banner.textContent, "Состояние модуля синхронизировано.");
+  assert.equal(harness.languageButtons[3].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "ru");
 }
 
 {

@@ -90,7 +90,7 @@ module/
 
 ## WebUI language switching
 
-右上角语言切换器提供简体中文（`zh`，默认）、English（`en`）和 Tiếng Việt（`vi`）。`assets/i18n.js` 保存三语文案表及 `normalizeLanguage` / `translate` 工具；HTML 静态文案通过 `data-i18n` 与 `data-i18n-aria-label` 标记，动态状态、错误、toast 和 ARIA 标签由 `app.js` 重绘。启动时读取 localStorage 的 `vivo_ota.language` 并应用到 `<html lang>`、文档标题与全部界面；切换语言会立即重绘当前状态并保存选择。`state.js` 与 `kernelsu.js` 抛出的错误附带稳定错误码，便于按当前语言显示；原有中文 `message` 字段保留作为兼容后备。语言资源全部随模块包发布，不依赖网络。
+右上角语言切换器提供简体中文（`zh`，默认）、English（`en`）、Tiếng Việt（`vi`）和 Русский（`ru`）。`assets/i18n.js` 保存四语文案表及 `normalizeLanguage` / `translate` 工具；HTML 静态文案通过 `data-i18n` 与 `data-i18n-aria-label` 标记，动态状态、错误、toast 和 ARIA 标签由 `app.js` 重绘。启动时读取 localStorage 的 `vivo_ota.language` 并应用到 `<html lang>`、文档标题与全部界面；切换语言会立即重绘当前状态并保存选择。`state.js` 与 `kernelsu.js` 抛出的错误附带稳定错误码，便于按当前语言显示；原有中文 `message` 字段保留作为兼容后备。语言资源全部随模块包发布，不依赖网络。
 
 ## KSU versus Magisk behavior
 
@@ -104,7 +104,7 @@ KernelSU 在能力探测成功时提供 `ksud` 配置后端、WebUI bridge 以�
 | 更新包发现、多用户禁用、设置备份与恢复 | `tests/test_vivo_ota.sh` |
 | 安装选择、升级真实版本、KSU/Magisk 后端、ZIP 清单、mtime 重复构建与 LF | `tests/test_customize.sh` |
 | 动作白名单、真实版本保留、设备状态转换和属性更新 | `tests/test_webui_action.sh` |
-| 静态 WebUI、原生 callback bridge 与 CSS 契约，以及三语词条/HTML 标记一致性 | `tests/test_webui_static.mjs` |
+| 静态 WebUI、原生 callback bridge 与 CSS 契约，以及四语词条/HTML 标记一致性 | `tests/test_webui_static.mjs` |
 | 加载、锁定、保存、失败重试、三符号生命周期、语言切换与持久化 | `tests/test_webui_app.mjs` |
 | 320×568 关于页行盒与横向溢出 | 本地浏览器 computed-style/geometry 回归 |
 | 打包清单、zygisk 依赖、测试与构建 | `.github/workflows/ci.yml` |
