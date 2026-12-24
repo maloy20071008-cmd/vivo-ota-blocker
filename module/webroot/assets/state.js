@@ -15,6 +15,12 @@ export const ACTIONS = Object.freeze({
 });
 export const ALLOWED_ACTIONS = new Set(Object.values(ACTIONS));
 
+const codedError = (code, message) => {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+};
+
 const REQUIRED_STATUS_KEYS = Object.freeze([
   "model",
   "version",
@@ -37,6 +43,9 @@ export const createLifecycle = () => ({
   ready: false,
   busy: false,
   demo: false,
+  messageKey: "banner.loading",
+  errorText: "",
+  errorCode: "",
   message: "正在读取模块状态",
 });
 
@@ -45,17 +54,69 @@ export const reduceLifecycle = (lifecycle, event) => {
     case "LOAD_START":
       return createLifecycle();
     case "LOAD_SUCCESS":
-      return { phase: "success", ready: true, busy: false, demo: false, message: "模块状态已同步。" };
+      return {
+        phase: "success",
+        ready: true,
+        busy: false,
+        demo: false,
+        messageKey: "banner.synced",
+        errorText: "",
+        errorCode: "",
+        message: "模块状态已同步。",
+      };
     case "LOAD_FAILURE":
-      return { phase: "error", ready: false, busy: false, demo: false, message: `无法读取模块状态：${event.error || "未知错误"}` };
+      return {
+        phase: "error",
+        ready: false,
+        busy: false,
+        demo: false,
+        messageKey: "banner.loadFailed",
+        errorText: event.error || "",
+        errorCode: event.errorCode || "",
+        message: `无法读取模块状态：${event.error || "未知错误"}`,
+      };
     case "BRIDGE_MISSING":
-      return { phase: "no-bridge", ready: false, busy: false, demo: true, message: "未检测到 KernelSU 桥接，当前为演示模式，所有开关均不会执行操作。" };
+      return {
+        phase: "no-bridge",
+        ready: false,
+        busy: false,
+        demo: true,
+        messageKey: "banner.bridgeMissing",
+        errorText: "",
+        errorCode: "",
+        message: "未检测到 KernelSU 桥接，当前为演示模式，所有开关均不会执行操作。",
+      };
     case "ACTION_START":
-      return { ...lifecycle, phase: "action", busy: true, message: "正在保存设置，请稍候。" };
+      return {
+        ...lifecycle,
+        phase: "action",
+        busy: true,
+        messageKey: "banner.saving",
+        errorText: "",
+        errorCode: "",
+        message: "正在保存设置，请稍候。",
+      };
     case "ACTION_SUCCESS":
-      return { phase: "success", ready: true, busy: false, demo: false, message: "已保存，重启后生效" };
+      return {
+        phase: "success",
+        ready: true,
+        busy: false,
+        demo: false,
+        messageKey: "banner.saved",
+        errorText: "",
+        errorCode: "",
+        message: "已保存，重启后生效",
+      };
     case "ACTION_FAILURE":
-      return { ...lifecycle, phase: "error", busy: false, message: `保存失败：${event.error || "未知错误"}` };
+      return {
+        ...lifecycle,
+        phase: "error",
+        busy: false,
+        messageKey: "banner.actionFailed",
+        errorText: event.error || "",
+        errorCode: event.errorCode || "",
+        message: `保存失败：${event.error || "未知错误"}`,
+      };
     default:
       return lifecycle;
   }
@@ -70,32 +131,32 @@ export const isTrustedModuleDir = (moduleDir) =>
   !moduleDir.split("/").includes("..");
 
 export const parseStatus = (stdout) => {
-  if (typeof stdout !== "string") throw new Error("状态输出格式错误");
+  if (typeof stdout !== "string") throw codedError("errors.invalidStatusOutput", "状态输出格式错误");
   const status = Object.create(null);
 
   for (const line of stdout.split(/\r?\n/)) {
     if (line === "") continue;
     const separator = line.indexOf("=");
-    if (separator < 1) throw new Error("无效状态字段");
+    if (separator < 1) throw codedError("errors.invalidStatusField", "无效状态字段");
     const key = line.slice(0, separator);
     const value = line.slice(separator + 1);
     if (!REQUIRED_STATUS_KEYS.includes(key) || Object.hasOwn(status, key)) {
-      throw new Error("无效状态字段");
+      throw codedError("errors.invalidStatusField", "无效状态字段");
     }
     status[key] = value;
   }
 
   for (const key of REQUIRED_STATUS_KEYS) {
-    if (!Object.hasOwn(status, key)) throw new Error("缺少状态字段");
+    if (!Object.hasOwn(status, key)) throw codedError("errors.missingStatusField", "缺少状态字段");
   }
   if (!status.model.trim() || !status.version.trim() || !status.root.trim()) {
-    throw new Error("无效状态字段");
+    throw codedError("errors.invalidStatusField", "无效状态字段");
   }
   for (const key of SWITCH_STATUS_KEYS) {
-    if (status[key] !== "0" && status[key] !== "1") throw new Error("无效状态字段");
+    if (status[key] !== "0" && status[key] !== "1") throw codedError("errors.invalidStatusField", "无效状态字段");
   }
   for (const key of ["device_status", "space_status"]) {
-    if (!DETECTION_STATUS_VALUES.has(status[key])) throw new Error("无效状态字段");
+    if (!DETECTION_STATUS_VALUES.has(status[key])) throw codedError("errors.invalidStatusField", "无效状态字段");
   }
   return Object.freeze(status);
 };

@@ -71,7 +71,19 @@ const ticks = async (count = 12) => {
   for (let index = 0; index < count; index += 1) await Promise.resolve();
 };
 
-const createHarness = (bridge) => {
+const createStorage = (initial = {}) => {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, String(value));
+    },
+  };
+};
+
+const createHarness = (bridge, storedLanguage = null) => {
   const elements = new Map();
   const add = (id, dataset) => {
     const element = new FakeElement(id, dataset);
@@ -102,17 +114,33 @@ const createHarness = (bridge) => {
   add("device-description");
   add("device-switch-note");
   const tabs = [add("functions-tab", { tab: "functions" }), add("device-tab", { tab: "device" }), add("about-tab", { tab: "about" })];
+  const languageButtons = [
+    add("language-en", { language: "en" }),
+    add("language-zh", { language: "zh" }),
+    add("language-vi", { language: "vi" }),
+  ];
+  const navLabelNode = add("functions-tab-label", { i18n: "nav.functions" });
+  const languageSwitcher = add("language-switcher", { i18nAriaLabel: "language.groupLabel" });
+  const documentElement = { lang: "zh-CN" };
+  const storage = createStorage(storedLanguage ? { "vivo_ota.language": storedLanguage } : {});
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true, writable: true });
 
-  globalThis.document = {
+  const document = {
+    documentElement,
+    title: "设备控制台",
     querySelector(selector) {
       return elements.get(selector) ?? null;
     },
     querySelectorAll(selector) {
       if (selector === "[role=tab]") return tabs;
+      if (selector === "[data-language]") return languageButtons;
+      if (selector === "[data-i18n]") return [navLabelNode];
+      if (selector === "[data-i18n-aria-label]") return [languageSwitcher];
       if (selector === "[data-panel]") return [];
       return [];
     },
   };
+  globalThis.document = document;
   const nativeBridge = bridge && {
     moduleInfo: bridge.moduleInfo,
     exec(command, optionsJson, callbackName) {
@@ -125,12 +153,12 @@ const createHarness = (bridge) => {
     toast: bridge.toast,
   };
   globalThis.window = { ksu: nativeBridge };
-  return { app, banner, switches, elements };
+  return { app, banner, switches, elements, languageButtons, navLabelNode, languageSwitcher, documentElement, document, storage };
 };
 
 let importId = 0;
-const loadApp = async (bridge) => {
-  const harness = createHarness(bridge);
+const loadApp = async (bridge, storedLanguage = null) => {
+  const harness = createHarness(bridge, storedLanguage);
   const appUrl = new URL("../module/webroot/assets/app.js", import.meta.url);
   appUrl.searchParams.set("test", String(importId += 1));
   await import(appUrl.href);
@@ -320,6 +348,116 @@ for (const failure of [
   assert.equal(calls[1].command, "./webui-action.sh set gpsu 0");
   assert.equal(harness.switches.gpsu.getAttribute("aria-checked"), "false");
   assert.equal(harness.elements.get("#gpsu-status-value").textContent, "❌");
+}
+
+{
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec: () => Promise.resolve({ errno: 0, stdout: validStatus() }),
+    enableEdgeToEdge() {},
+    toast() {},
+  });
+  assert.equal(harness.documentElement.lang, "zh-CN");
+  assert.equal(harness.document.title, "设备控制台");
+  assert.equal(harness.banner.textContent, "模块状态已同步。");
+  assert.equal(harness.navLabelNode.textContent, "功能");
+  assert.equal(harness.languageSwitcher.getAttribute("aria-label"), "界面语言");
+  assert.equal(harness.languageButtons[0].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.languageButtons[1].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "false");
+
+  harness.languageButtons[0].click();
+  assert.equal(harness.documentElement.lang, "en");
+  assert.equal(harness.document.title, "Device Console");
+  assert.equal(harness.banner.textContent, "Module status synced.");
+  assert.equal(harness.navLabelNode.textContent, "Functions");
+  assert.equal(harness.languageSwitcher.getAttribute("aria-label"), "Interface language");
+  assert.equal(harness.elements.get("#device-description").textContent, "Abnormal device configuration detected. You can enable notification repair as needed.");
+  assert.equal(harness.elements.get("#device-switch-note").textContent, "Abnormal devices can be toggled manually");
+  assert.equal(harness.elements.get("#model-value").textContent, "vivo X200 Pro");
+  assert.equal(harness.languageButtons[0].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.languageButtons[1].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "en");
+
+  harness.languageButtons[2].click();
+  assert.equal(harness.documentElement.lang, "vi");
+  assert.equal(harness.document.title, "Bảng điều khiển thiết bị");
+  assert.equal(harness.banner.textContent, "Đã đồng bộ trạng thái mô-đun.");
+  assert.equal(harness.navLabelNode.textContent, "Chức năng");
+  assert.equal(harness.languageSwitcher.getAttribute("aria-label"), "Ngôn ngữ giao diện");
+  assert.equal(harness.elements.get("#device-switch-note").textContent, "Thiết bị bất thường có thể chuyển đổi thủ công");
+  assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "vi");
+
+  harness.languageButtons[1].click();
+  assert.equal(harness.documentElement.lang, "zh-CN");
+  assert.equal(harness.document.title, "设备控制台");
+  assert.equal(harness.banner.textContent, "模块状态已同步。");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "zh");
+}
+
+{
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec: () => Promise.resolve({ errno: 0, stdout: validStatus({ deviceStatus: "unknown", spaceStatus: "unknown", locked: "1" }) }),
+    enableEdgeToEdge() {},
+    toast() {},
+  }, "vi");
+  assert.equal(harness.documentElement.lang, "vi");
+  assert.equal(harness.document.title, "Bảng điều khiển thiết bị");
+  assert.equal(harness.banner.textContent, "Đã đồng bộ trạng thái mô-đun.");
+  assert.equal(harness.navLabelNode.textContent, "Chức năng");
+  assert.equal(harness.languageButtons[2].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.languageButtons[1].getAttribute("aria-pressed"), "false");
+  assert.equal(harness.elements.get("#device-description").textContent, "Không thể xác nhận trạng thái thiết bị. Thao tác này đã được khóa an toàn.");
+}
+
+{
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec: () => Promise.resolve({ errno: 0, stdout: "model=vivo" }),
+    enableEdgeToEdge() {},
+    toast() {},
+  }, "en");
+  assert.equal(harness.app.dataset.state, "error");
+  assert.equal(harness.banner.textContent, "Unable to read module status: Missing status field");
+  assertAllDisabled(harness.switches);
+}
+
+{
+  const action = deferred();
+  const toasts = [];
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec(command) {
+      if (command === "./webui-action.sh status") {
+        return Promise.resolve({ errno: 0, stdout: validStatus() });
+      }
+      return action.promise;
+    },
+    enableEdgeToEdge() {},
+    toast(message) { toasts.push(message); },
+  }, "en");
+  harness.switches.device.click();
+  await ticks();
+  assert.equal(harness.switches.device.disabled, true);
+  action.resolve({ errno: 1, stdout: "", stderr: "denied" });
+  await ticks();
+  assert.equal(harness.banner.textContent, "Save failed: denied");
+  assert.deepEqual(toasts, ["Save failed"]);
+  assert.equal(harness.switches.device.disabled, false);
+}
+
+{
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec: () => Promise.resolve({ errno: 0, stdout: validStatus() }),
+    enableEdgeToEdge() {},
+    toast() {},
+  }, "vi");
+  harness.languageButtons[0].click();
+  assert.equal(harness.languageButtons[0].getAttribute("aria-pressed"), "true");
+  assert.equal(harness.storage.getItem("vivo_ota.language"), "en");
 }
 
 console.log("WebUI app integration passed");

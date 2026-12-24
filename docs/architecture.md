@@ -31,7 +31,7 @@ module/
 ├── lib/gpsu-components.txt             GMS/GSF/Play 商店组件清单
 ├── webroot/
 │   ├── index.html
-│   └── assets/{app.css,app.js,bg.jpg,kernelsu.js,state.js}
+│   └── assets/{app.css,app.js,bg.jpg,i18n.js,kernelsu.js,state.js}
 ├── zygisk/arm64-v8a.so                  e2ee 注入伴生库
 └── META-INF/com/google/android/
     ├── update-binary
@@ -88,6 +88,10 @@ module/
 
 前端在状态加载、bridge 缺失或变更处理中禁用开关；一次变更失败会保留最后有效状态、恢复交互并允许重试。保存成功的 banner 与 toast 均提示“已保存，重启后生效”。每个合法 status/set 事务先根据实时设备检测协调配置：normal 原子清除设备修复并锁定，abnormal 解锁成为可编辑状态，unknown 清除并锁定，因此不会残留 `_1/_3` 却由 UI 掩盖。功能页包含 e2ee 强开、OTA、Google 更新屏蔽、数据空间、设备异常、完整性伪装六个开关；设备页显示机型、真实版本、Root 环境与六项 ✅/❌，unknown 使用红色 ❌。正常设备的开关显示绿色锁定开启，但不写设备通知属性。
 
+## WebUI language switching
+
+右上角语言切换器提供简体中文（`zh`，默认）、English（`en`）和 Tiếng Việt（`vi`）。`assets/i18n.js` 保存三语文案表及 `normalizeLanguage` / `translate` 工具；HTML 静态文案通过 `data-i18n` 与 `data-i18n-aria-label` 标记，动态状态、错误、toast 和 ARIA 标签由 `app.js` 重绘。启动时读取 localStorage 的 `vivo_ota.language` 并应用到 `<html lang>`、文档标题与全部界面；切换语言会立即重绘当前状态并保存选择。`state.js` 与 `kernelsu.js` 抛出的错误附带稳定错误码，便于按当前语言显示；原有中文 `message` 字段保留作为兼容后备。语言资源全部随模块包发布，不依赖网络。
+
 ## KSU versus Magisk behavior
 
 KernelSU 在能力探测成功时提供 `ksud` 配置后端、WebUI bridge 以及 `override.description`；旧版、缺失或失败的 `ksud` 使用同步的文件 shadow。Magisk 始终使用模块文件后端和 Manager 安装流程。两种 Root 环境共享 `customize.sh`、检测规则、属性渲染和安全动作白名单；未识别环境仅在状态中显示 `Unknown`。
@@ -100,8 +104,8 @@ KernelSU 在能力探测成功时提供 `ksud` 配置后端、WebUI bridge 以�
 | 更新包发现、多用户禁用、设置备份与恢复 | `tests/test_vivo_ota.sh` |
 | 安装选择、升级真实版本、KSU/Magisk 后端、ZIP 清单、mtime 重复构建与 LF | `tests/test_customize.sh` |
 | 动作白名单、真实版本保留、设备状态转换和属性更新 | `tests/test_webui_action.sh` |
-| 静态 WebUI、原生 callback bridge 与 CSS 契约 | `tests/test_webui_static.mjs` |
-| 加载、锁定、保存、失败重试与三符号生命周期 | `tests/test_webui_app.mjs` |
+| 静态 WebUI、原生 callback bridge 与 CSS 契约，以及三语词条/HTML 标记一致性 | `tests/test_webui_static.mjs` |
+| 加载、锁定、保存、失败重试、三符号生命周期、语言切换与持久化 | `tests/test_webui_app.mjs` |
 | 320×568 关于页行盒与横向溢出 | 本地浏览器 computed-style/geometry 回归 |
 | 打包清单、zygisk 依赖、测试与构建 | `.github/workflows/ci.yml` |
 | JavaScript/Python 语法与安装包 | Node/Python 语法检查、`build.sh`、ZIP reader |

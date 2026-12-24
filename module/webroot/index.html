@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a0e1a">
-    <title>设备控制台</title>
+    <title data-i18n="app.documentTitle">设备控制台</title>
     <link rel="stylesheet" href="/internal/insets.css">
     <link rel="stylesheet" href="assets/app.css">
   </head>
@@ -12,36 +12,41 @@
     <div class="aurora" aria-hidden="true"></div>
     <main id="app" class="app-shell" aria-live="polite" data-state="loading">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">VIVO UTILITY SUITE</p>
-          <h1>设备控制台</h1>
+        <div class="topbar-row">
+          <p class="eyebrow" data-i18n="app.eyebrow">VIVO UTILITY SUITE</p>
+          <div class="language-switcher" role="group" aria-label="界面语言" data-i18n-aria-label="language.groupLabel">
+            <button type="button" class="language-button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+            <button type="button" class="language-button is-active" data-language="zh" lang="zh-CN" aria-label="中文" title="中文" aria-pressed="true">中文</button>
+            <button type="button" class="language-button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="false">VI</button>
+          </div>
         </div>
+        <h1 data-i18n="app.title">设备控制台</h1>
       </header>
 
-      <section id="state-banner" class="state-banner" role="status">正在读取模块状态</section>
+      <section id="state-banner" class="state-banner" role="status" data-i18n="banner.loading">正在读取模块状态</section>
 
       <section id="functions-panel" class="tab-panel is-active" data-panel="functions" role="tabpanel" aria-labelledby="functions-tab">
         <div class="hero-card glass-panel">
-          <p class="section-kicker">统一控制</p>
-          <h2>运行状态</h2>
-          <p id="device-description">设备与云服务功能的统一开关</p>
+          <p class="section-kicker" data-i18n="functions.kicker">统一控制</p>
+          <h2 data-i18n="functions.title">运行状态</h2>
+          <p id="device-description" data-i18n="functions.description">设备与云服务功能的统一开关</p>
         </div>
 
-        <section class="control-group glass-panel" aria-label="e2ee 强开控制">
+        <section class="control-group glass-panel" aria-label="e2ee 强开控制" data-i18n-aria-label="control.e2ee.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="10.5" width="16" height="10" rx="2.5"></rect>
               <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
             </svg>
             <div>
-              <h2>e2ee 强开</h2>
-              <p>云空间 / 查找 / 密码箱 · 豁免设备风险门禁</p>
+              <h2 data-i18n="control.e2ee.title">e2ee 强开</h2>
+              <p data-i18n="control.e2ee.description">云空间 / 查找 / 密码箱 · 豁免设备风险门禁</p>
             </div>
           </div>
-          <button id="e2ee-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="e2ee 强开" disabled></button>
+          <button id="e2ee-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="e2ee 强开" data-i18n-aria-label="control.e2ee.title" disabled></button>
         </section>
 
-        <section class="control-group glass-panel" aria-label="更新控制">
+        <section class="control-group glass-panel" aria-label="更新控制" data-i18n-aria-label="control.ota.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 14a8 8 0 1 1 16 0"></path>
@@ -49,14 +54,14 @@
               <path d="M8 13.5 12 17l4-3.5"></path>
             </svg>
             <div>
-              <h2>更新屏蔽</h2>
-              <p>阻止 vivo OTA 更新提示</p>
+              <h2 data-i18n="control.ota.title">更新屏蔽</h2>
+              <p data-i18n="control.ota.description">阻止 vivo OTA 更新提示</p>
             </div>
           </div>
-          <button id="ota-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="更新屏蔽" disabled></button>
+          <button id="ota-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="更新屏蔽" data-i18n-aria-label="control.ota.title" disabled></button>
         </section>
 
-        <section class="control-group glass-panel" aria-label="Google 更新屏蔽控制">
+        <section class="control-group glass-panel" aria-label="Google 更新屏蔽控制" data-i18n-aria-label="control.gpsu.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 12h16"></path>
@@ -64,14 +69,14 @@
               <circle cx="12" cy="12" r="9"></circle>
             </svg>
             <div>
-              <h2>Google 更新屏蔽</h2>
-              <p>禁用 Play 系统更新组件与升级入口</p>
+              <h2 data-i18n="control.gpsu.title">Google 更新屏蔽</h2>
+              <p data-i18n="control.gpsu.description">禁用 Play 系统更新组件与升级入口</p>
             </div>
           </div>
-          <button id="gpsu-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Google 更新屏蔽" disabled></button>
+          <button id="gpsu-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Google 更新屏蔽" data-i18n-aria-label="control.gpsu.title" disabled></button>
         </section>
 
-        <section class="control-group glass-panel" aria-label="存储空间通知控制">
+        <section class="control-group glass-panel" aria-label="存储空间通知控制" data-i18n-aria-label="control.space.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="7" width="18" height="13" rx="3"></rect>
@@ -79,28 +84,28 @@
               <path d="M9 14h6"></path>
             </svg>
             <div>
-              <h2>空间屏蔽</h2>
-              <p>隐藏异常存储空间提示</p>
+              <h2 data-i18n="control.space.title">空间屏蔽</h2>
+              <p data-i18n="control.space.description">隐藏异常存储空间提示</p>
             </div>
           </div>
-          <button id="space-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="空间屏蔽" disabled></button>
+          <button id="space-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="空间屏蔽" data-i18n-aria-label="control.space.title" disabled></button>
         </section>
 
-        <section class="control-group glass-panel" aria-label="设备通知控制">
+        <section class="control-group glass-panel" aria-label="设备通知控制" data-i18n-aria-label="control.device.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3 3.5 6.5 6 16l6 5 6-5 2.5-9.5Z"></path>
               <path d="M6 10.5c2.5-.6 4.5.2 6 2 1.5-1.8 3.5-2.6 6-2"></path>
             </svg>
             <div>
-              <h2>设备修复</h2>
-              <p id="device-switch-note">仅异常设备可手动切换</p>
+              <h2 data-i18n="control.device.title">设备修复</h2>
+              <p id="device-switch-note" data-i18n="control.device.description">仅异常设备可手动切换</p>
             </div>
           </div>
-          <button id="device-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="设备修复" disabled></button>
+          <button id="device-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="设备修复" data-i18n-aria-label="control.device.title" disabled></button>
         </section>
 
-        <section class="control-group glass-panel" aria-label="完整性伪装控制">
+        <section class="control-group glass-panel" aria-label="完整性伪装控制" data-i18n-aria-label="control.integrity.groupLabel">
           <div class="control-copy">
             <svg class="control-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 1 18 0 9 9 0 0 1-18 0Z"></path>
@@ -109,49 +114,49 @@
               <path d="M12 13.3c-2.2 2.8-2.2 5.4 0 8.2"></path>
             </svg>
             <div>
-              <h2>完整性伪装</h2>
-              <p>锁定出厂安全值，静默风险提示</p>
+              <h2 data-i18n="control.integrity.title">完整性伪装</h2>
+              <p data-i18n="control.integrity.description">锁定出厂安全值，静默风险提示</p>
             </div>
           </div>
-          <button id="integrity-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="完整性伪装" disabled></button>
+          <button id="integrity-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="完整性伪装" data-i18n-aria-label="control.integrity.title" disabled></button>
         </section>
       </section>
 
       <section id="device-panel" class="tab-panel" data-panel="device" role="tabpanel" aria-labelledby="device-tab" hidden>
         <div class="hero-card glass-panel">
-          <p class="section-kicker">设备状态</p>
-          <h2>通知修复控制</h2>
-          <p>模块当前读取到的设备配置</p>
+          <p class="section-kicker" data-i18n="device.kicker">设备状态</p>
+          <h2 data-i18n="device.title">通知修复控制</h2>
+          <p data-i18n="device.description">模块当前读取到的设备配置</p>
         </div>
 
-        <section class="details-card glass-panel" aria-label="设备信息">
-          <div><span>当前机型</span><strong id="model-value">读取中</strong></div>
-          <div><span>系统版本</span><strong id="version-value">读取中</strong></div>
-          <div><span>Root 环境</span><strong id="root-value">读取中</strong></div>
-          <div><span>更新屏蔽</span><strong id="ota-status-value" class="status-value">❌</strong></div>
-          <div><span>Google 更新屏蔽</span><strong id="gpsu-status-value" class="status-value">❌</strong></div>
-          <div><span>空间屏蔽</span><strong id="space-status-value" class="status-value">❌</strong></div>
-          <div><span>设备修复</span><strong id="device-status-value" class="status-value">❌</strong></div>
-          <div><span>完整性伪装</span><strong id="integrity-status-value" class="status-value">❌</strong></div>
-          <div><span>e2ee 强开</span><strong id="e2ee-status-value" class="status-value">❌</strong></div>
+        <section class="details-card glass-panel" aria-label="设备信息" data-i18n-aria-label="device.infoLabel">
+          <div><span data-i18n="device.field.model">当前机型</span><strong id="model-value" data-i18n="status.loadingShort">读取中</strong></div>
+          <div><span data-i18n="device.field.version">系统版本</span><strong id="version-value" data-i18n="status.loadingShort">读取中</strong></div>
+          <div><span data-i18n="device.field.root">Root 环境</span><strong id="root-value" data-i18n="status.loadingShort">读取中</strong></div>
+          <div><span data-i18n="device.field.ota">更新屏蔽</span><strong id="ota-status-value" class="status-value">❌</strong></div>
+          <div><span data-i18n="device.field.gpsu">Google 更新屏蔽</span><strong id="gpsu-status-value" class="status-value">❌</strong></div>
+          <div><span data-i18n="device.field.space">空间屏蔽</span><strong id="space-status-value" class="status-value">❌</strong></div>
+          <div><span data-i18n="device.field.device">设备修复</span><strong id="device-status-value" class="status-value">❌</strong></div>
+          <div><span data-i18n="device.field.integrity">完整性伪装</span><strong id="integrity-status-value" class="status-value">❌</strong></div>
+          <div><span data-i18n="device.field.e2ee">e2ee 强开</span><strong id="e2ee-status-value" class="status-value">❌</strong></div>
         </section>
       </section>
 
       <section id="about-panel" class="tab-panel" data-panel="about" role="tabpanel" aria-labelledby="about-tab" hidden>
         <div class="hero-card glass-panel">
-          <p class="section-kicker">关于</p>
-          <h2>vivo 模块控制台</h2>
+          <p class="section-kicker" data-i18n="about.kicker">关于</p>
+          <h2 data-i18n="about.title">vivo 模块控制台</h2>
         </div>
-        <section class="about-list glass-panel" aria-label="版本信息">
-          <div><span>版本</span><strong>v1.8 (180)</strong></div>
-          <div><span>支持机型</span><strong>vivo / iQOO 全系</strong></div>
-          <div><span>维护者</span><strong>鱼鱼（后续维护）</strong></div>
-          <div><span>原作者</span><strong>酷狗贼</strong></div>
-          <div><span>交流</span><strong>刷机｜ROOT 加群 1039639227</strong></div>
+        <section class="about-list glass-panel" aria-label="版本信息" data-i18n-aria-label="about.infoLabel">
+          <div><span data-i18n="about.field.version">版本</span><strong>v1.8 (180)</strong></div>
+          <div><span data-i18n="about.field.supported">支持机型</span><strong data-i18n="about.supportedValue">vivo / iQOO 全系</strong></div>
+          <div><span data-i18n="about.field.maintainer">维护者</span><strong data-i18n="about.maintainerValue">鱼鱼（后续维护）</strong></div>
+          <div><span data-i18n="about.field.originalAuthor">原作者</span><strong data-i18n="about.originalAuthorValue">酷狗贼</strong></div>
+          <div><span data-i18n="about.field.community">交流</span><strong data-i18n="about.communityValue">刷机｜ROOT 加群 1039639227</strong></div>
         </section>
       </section>
 
-      <nav class="bottom-nav glass-panel" role="tablist" aria-label="主导航">
+      <nav class="bottom-nav glass-panel" role="tablist" aria-label="主导航" data-i18n-aria-label="nav.label">
         <button id="functions-tab" type="button" class="tab-button is-active" role="tab" data-tab="functions" aria-controls="functions-panel" aria-selected="true" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
@@ -159,14 +164,14 @@
             <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
             <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
           </svg>
-          <span>功能</span>
+          <span data-i18n="nav.functions">功能</span>
         </button>
         <button id="device-tab" type="button" class="tab-button" role="tab" data-tab="device" aria-controls="device-panel" aria-selected="false" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3 3.5 6.5 6 16l6 5 6-5 2.5-9.5Z"></path>
             <path d="M6 10.5c2.5-.6 4.5.2 6 2 1.5-1.8 3.5-2.6 6-2"></path>
           </svg>
-          <span>设备</span>
+          <span data-i18n="nav.device">设备</span>
         </button>
         <button id="about-tab" type="button" class="tab-button" role="tab" data-tab="about" aria-controls="about-panel" aria-selected="false" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -174,7 +179,7 @@
             <path d="M12 11v5"></path>
             <path d="M12 8h.01"></path>
           </svg>
-          <span>关于</span>
+          <span data-i18n="nav.about">关于</span>
         </button>
       </nav>
     </main>

@@ -7,12 +7,27 @@ const js = read("../module/webroot/assets/app.js");
 const css = read("../module/webroot/assets/app.css");
 const bridgeJs = read("../module/webroot/assets/kernelsu.js");
 const stateJs = read("../module/webroot/assets/state.js");
+const i18nJs = read("../module/webroot/assets/i18n.js");
 const actionSource = js + stateJs;
-const allAssets = html + actionSource + css + bridgeJs;
+const allAssets = html + actionSource + css + bridgeJs + i18nJs;
 const bridgeModule = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(bridgeJs)}`);
 const stateModule = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(stateJs)}`);
+const i18nModule = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(i18nJs)}`);
 
 assert.match(html, /<main[^>]+id="app"/);
+assert.match(html, /class="language-switcher"/);
+assert.equal((html.match(/data-language="/g) ?? []).length, 3);
+for (const language of ["en", "zh", "vi"]) assert.match(html, new RegExp(`data-language="${language}"`));
+assert.match(html, /aria-pressed="true"/);
+assert.match(html, /data-i18n="app\.title"/);
+assert.match(html, /data-i18n-aria-label="language\.groupLabel"/);
+assert.match(js, /from "\.\/i18n\.js"/);
+assert.match(js, /LANGUAGE_STORAGE_KEY/);
+assert.match(js, /applyTranslations/);
+assert.match(js, /data-i18n-aria-label/);
+assert.match(js, /aria-pressed/);
+assert.match(css, /\.language-switcher/);
+assert.match(css, /\.language-button\.is-active/);
 assert.match(html, /role="switch"/);
 assert.match(html, /data-tab="functions"/);
 assert.match(html, /data-tab="device"/);
@@ -77,6 +92,52 @@ assert.doesNotMatch(allAssets, /每项设置只调用受限的模块操作/);
 assert.doesNotMatch(allAssets, /设备完整性检查正常/);
 assert.doesNotMatch(allAssets, /离线运行，所有状态都来自模块的固定安全接口/);
 assert.match(js, /∞/);
+
+// i18n catalog and DOM contract
+assert.deepEqual(i18nModule.LANGUAGES, ["zh", "en", "vi"]);
+assert.equal(i18nModule.DEFAULT_LANGUAGE, "zh");
+assert.equal(i18nModule.normalizeLanguage("en-US"), "en");
+assert.equal(i18nModule.normalizeLanguage("vi_VN"), "vi");
+assert.equal(i18nModule.normalizeLanguage("zh-Hans-CN"), "zh");
+assert.equal(i18nModule.normalizeLanguage("fr-FR"), "zh");
+assert.equal(i18nModule.normalizeLanguage(null), "zh");
+assert.equal(i18nModule.languageTag("zh"), "zh-CN");
+assert.equal(i18nModule.languageTag("en"), "en");
+assert.equal(i18nModule.languageTag("vi"), "vi");
+assert.equal(i18nModule.translate("en", "banner.saved"), "Saved. Takes effect after reboot.");
+assert.equal(i18nModule.translate("vi", "banner.actionFailed", { error: "A" }), "Lưu thất bại: A");
+assert.equal(i18nModule.translate("zh", "missing.key"), "missing.key");
+const catalogs = i18nModule.MESSAGES;
+const zhKeys = Object.keys(catalogs.zh).sort();
+assert.deepEqual(Object.keys(catalogs.en).sort(), zhKeys);
+assert.deepEqual(Object.keys(catalogs.vi).sort(), zhKeys);
+for (const language of i18nModule.LANGUAGES) {
+  for (const key of zhKeys) {
+    const value = catalogs[language][key];
+    assert.equal(typeof value, "string", `${language}:${key}`);
+    assert.ok(value.trim().length > 0, `${language}:${key}`);
+  }
+}
+for (const translation of [catalogs.zh, catalogs.en, catalogs.vi]) {
+  const htmlKeys = [...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]);
+  for (const key of htmlKeys) assert.ok(Object.hasOwn(translation, key), `missing HTML text key: ${key}`);
+  const ariaKeys = [...html.matchAll(/data-i18n-aria-label="([^"]+)"/g)].map((match) => match[1]);
+  for (const key of ariaKeys) assert.ok(Object.hasOwn(translation, key), `missing HTML aria key: ${key}`);
+}
+const dynamicKeys = new Set();
+for (const match of (js + stateJs + bridgeJs).matchAll(/\b(?:tr|codedError)\(\s*"([^"]+)"/g)) dynamicKeys.add(match[1]);
+for (const match of (js + stateJs + bridgeJs).matchAll(/error\.code\s*=\s*"([^"]+)"/g)) dynamicKeys.add(match[1]);
+for (const match of (js + stateJs + bridgeJs).matchAll(/messageKey:\s*"([^"]+)"/g)) dynamicKeys.add(match[1]);
+for (const key of dynamicKeys) {
+  for (const language of i18nModule.LANGUAGES) {
+    assert.ok(Object.hasOwn(catalogs[language], key), `missing ${language} dynamic key: ${key}`);
+  }
+}
+assert.notEqual(catalogs.en["banner.saved"], catalogs.zh["banner.saved"]);
+assert.notEqual(catalogs.vi["banner.saved"], catalogs.en["banner.saved"]);
+assert.equal(catalogs.en["language.groupLabel"], "Interface language");
+assert.equal(catalogs.vi["language.groupLabel"], "Ngôn ngữ giao diện");
+assert.equal(catalogs.zh["language.groupLabel"], "界面语言");
 
 assert.equal(bridgeModule.normaliseResult({ stdout: "status=ok" }).errno, undefined);
 assert.equal(bridgeModule.normaliseResult({ errno: "0", stdout: "status=ok" }).errno, "0");
@@ -173,6 +234,8 @@ assert.equal(loaded.phase, "success");
 assert.equal(loaded.ready, true);
 assert.equal(stateModule.isInteractionDisabled(loaded), false);
 assert.match(loaded.message, /同步/);
+assert.equal(loaded.messageKey, "banner.synced");
+assert.throws(() => stateModule.parseStatus("model=vivo\nversion=1"), (error) => error.code === "errors.missingStatusField");
 
 assert.throws(() => stateModule.parseStatus(validStatus.replace("space=0", "space=2")), /无效状态字段/);
 const malformedLoad = stateModule.reduceLifecycle(loading, { type: "LOAD_FAILURE", error: "无效状态字段" });
@@ -198,6 +261,7 @@ const saved = stateModule.reduceLifecycle(saving, { type: "ACTION_SUCCESS" });
 assert.equal(saved.phase, "success");
 assert.equal(stateModule.isInteractionDisabled(saved), false);
 assert.equal(saved.message, "已保存，重启后生效");
+assert.equal(saved.messageKey, "banner.saved");
 
 assert.throws(() => bridgeModule.assertBridgeResult({ errno: 1, stdout: "", stderr: "拒绝" }), /拒绝/);
 const failedAction = stateModule.reduceLifecycle(saving, { type: "ACTION_FAILURE", error: "拒绝" });
@@ -205,6 +269,8 @@ assert.equal(failedAction.phase, "error");
 assert.equal(failedAction.ready, true);
 assert.equal(stateModule.isInteractionDisabled(failedAction), false);
 assert.match(failedAction.message, /保存失败/);
+assert.equal(failedAction.messageKey, "banner.actionFailed");
+assert.throws(() => bridgeModule.assertBridgeResult({ stdout: "" }), (error) => error.code === "errors.invalidBridgeResult");
 assert.throws(() => bridgeModule.assertBridgeResult(bridgeModule.normaliseResult({ stdout: "" })), /无效结果/);
 
 console.log("WebUI static contract passed");

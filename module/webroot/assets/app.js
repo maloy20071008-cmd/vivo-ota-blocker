@@ -1,5 +1,12 @@
 import { assertBridgeResult, waitForKernelSUBridge } from "./kernelsu.js";
 import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+  languageTag,
+  normalizeLanguage,
+  translate,
+} from "./i18n.js";
+import {
   ACTIONS,
   ALLOWED_ACTIONS,
   canMutate,
@@ -36,12 +43,30 @@ const values = Object.freeze({
   deviceDescription: document.querySelector("#device-description"),
   deviceNote: document.querySelector("#device-switch-note"),
 });
+const languageButtons = [...document.querySelectorAll("[data-language]")];
 
 const state = {
   moduleDir: "",
   status: {},
   lifecycle: createLifecycle(),
   requestId: 0,
+  language: DEFAULT_LANGUAGE,
+};
+
+const tr = (key, params) => translate(state.language, key, params);
+
+const codedError = (code, message) => {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+};
+
+const errorDetails = (error) => {
+  if (error && typeof error === "object" && typeof error.code === "string" && error.code) {
+    return { error: error.message || "", errorCode: error.code };
+  }
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return { error: message, errorCode: "" };
 };
 
 const setText = (element, text) => {
@@ -54,9 +79,22 @@ const setBanner = (message, kind = "loading") => {
   setText(banner, message);
 };
 
+const bannerMessage = () => {
+  const { messageKey, errorCode, errorText } = state.lifecycle;
+  if (messageKey === "banner.loadFailed" || messageKey === "banner.actionFailed") {
+    const detail = errorCode ? tr(errorCode) : (errorText || tr("errors.unknown"));
+    return tr(messageKey, { error: detail });
+  }
+  return tr(messageKey || "banner.loading");
+};
+
+const renderBanner = () => {
+  setBanner(bannerMessage(), state.lifecycle.phase);
+};
+
 const transition = (event) => {
   state.lifecycle = reduceLifecycle(state.lifecycle, event);
-  setBanner(state.lifecycle.message, state.lifecycle.phase);
+  renderBanner();
   renderStatus();
 };
 
@@ -84,12 +122,13 @@ const setSwitch = (name, checked, disabled = false, locked = false) => {
 
 const renderStatus = () => {
   const current = state.status;
+  const demo = Boolean(state.lifecycle.demo);
   const normalLocked = current.device_status === "normal";
   const unknownLocked = current.device_status === "unknown" || current.device_ui_locked === "1";
 
-  setText(values.model, current.model || "未知设备");
-  setText(values.version, current.version || "未知版本");
-  setText(values.root, current.root || "已连接");
+  setText(values.model, demo ? tr("demo.model") : current.model || tr("status.unknownDevice"));
+  setText(values.version, demo ? tr("demo.version") : current.version || tr("status.unknownVersion"));
+  setText(values.root, demo ? tr("demo.root") : current.root || tr("status.connected"));
   setStatusSymbol(values.otaStatus, current.ota === "1");
   setStatusSymbol(values.gpsuStatus, current.gpsu === "1");
   setDetectionSymbol(values.spaceStatus, current.space_status, current.space === "1");
@@ -112,22 +151,22 @@ const renderStatus = () => {
   setStatusSymbol(values.e2eeStatus, current.e2ee === "1");
 
   if (normalLocked) {
-    setText(values.deviceDescription, "状态正常");
+    setText(values.deviceDescription, tr("status.normalDescription"));
     setText(values.deviceNote, "");
   } else if (unknownLocked) {
-    setText(values.deviceDescription, "无法确认设备状态，已保护性锁定此操作。");
-    setText(values.deviceNote, "状态未知，暂不允许写入通知规则");
+    setText(values.deviceDescription, tr("status.unknownDescription"));
+    setText(values.deviceNote, tr("status.unknownNote"));
   } else {
-    setText(values.deviceDescription, "检测到设备配置异常，可按需启用通知修复。");
-    setText(values.deviceNote, "异常设备可手动切换");
+    setText(values.deviceDescription, tr("status.abnormalDescription"));
+    setText(values.deviceNote, tr("status.abnormalNote"));
   }
 };
 
 const showDemo = () => {
   state.status = {
-    model: "演示设备",
-    version: "仅展示",
-    root: "未连接 KernelSU",
+    model: "",
+    version: "",
+    root: "",
     ota: "1",
     gpsu: "1",
     space: "0",
@@ -143,7 +182,7 @@ const showDemo = () => {
 
 const runAction = async (action) => {
   if (!state.moduleDir || !ALLOWED_ACTIONS.has(action)) {
-    throw new Error("模块操作尚未就绪");
+    throw codedError("errors.moduleNotReady", "模块操作尚未就绪");
   }
   const request = ++state.requestId;
   const result = assertBridgeResult(await bridge.exec(action, { cwd: state.moduleDir }));
@@ -177,10 +216,10 @@ const handleToggle = async (name) => {
     await runAction(action);
     await refreshStatus();
     transition({ type: "ACTION_SUCCESS" });
-    bridge.toast("已保存，重启后生效");
+    bridge.toast(tr("toast.saved"));
   } catch (error) {
-    transition({ type: "ACTION_FAILURE", error: error.message });
-    bridge.toast("保存失败");
+    transition({ type: "ACTION_FAILURE", ...errorDetails(error) });
+    bridge.toast(tr("toast.failed"));
   }
 };
 
@@ -198,6 +237,53 @@ const activateTab = (name) => {
   }
 };
 
+const readStoredLanguage = () => {
+  try {
+    return normalizeLanguage(globalThis.localStorage?.getItem(LANGUAGE_STORAGE_KEY));
+  } catch (error) {
+    return DEFAULT_LANGUAGE;
+  }
+};
+
+const storeLanguage = (language) => {
+  try {
+    globalThis.localStorage?.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch (error) {
+    // Storage can be unavailable in private or restricted WebView contexts.
+  }
+};
+
+const applyTranslations = () => {
+  if (document.documentElement) {
+    document.documentElement.lang = languageTag(state.language);
+  }
+  document.title = tr("app.documentTitle");
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    setText(node, tr(node.dataset.i18n));
+  }
+  for (const node of document.querySelectorAll("[data-i18n-aria-label]")) {
+    node.setAttribute("aria-label", tr(node.dataset.i18nAriaLabel));
+  }
+  for (const button of languageButtons) {
+    const active = button.dataset.language === state.language;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  renderBanner();
+  renderStatus();
+};
+
+const selectLanguage = (value) => {
+  const next = normalizeLanguage(value);
+  if (next === state.language) return;
+  state.language = next;
+  storeLanguage(next);
+  applyTranslations();
+};
+
+for (const button of languageButtons) {
+  button.addEventListener("click", () => selectLanguage(button.dataset.language));
+}
 for (const [name, control] of Object.entries(controls)) {
   control.addEventListener("click", () => handleToggle(name));
 }
@@ -228,11 +314,13 @@ const resolveModuleDir = async () => {
   }
   const candidates = [info?.path, info?.moduleDir, info?.dir, DEFAULT_MODULE_DIR];
   const moduleDir = candidates.find(isTrustedModuleDir);
-  if (!moduleDir) throw new Error("未获取到可信模块目录");
+  if (!moduleDir) throw codedError("errors.trustedModuleDir", "未获取到可信模块目录");
   return moduleDir;
 };
 
 const initialise = async () => {
+  state.language = readStoredLanguage();
+  applyTranslations();
   transition({ type: "LOAD_START" });
   bridge = await waitForKernelSUBridge();
   if (!bridge) {
@@ -246,7 +334,7 @@ const initialise = async () => {
     await refreshStatus();
     transition({ type: "LOAD_SUCCESS" });
   } catch (error) {
-    transition({ type: "LOAD_FAILURE", error: error.message });
+    transition({ type: "LOAD_FAILURE", ...errorDetails(error) });
   }
 };
 

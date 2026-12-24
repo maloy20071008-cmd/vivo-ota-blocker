@@ -23,10 +23,15 @@ export const normaliseResult = (result) => {
 
 export const assertBridgeResult = (result) => {
   if (!Number.isInteger(result?.errno)) {
-    throw new Error("KernelSU 桥接返回无效结果");
+    const error = new Error("KernelSU 桥接返回无效结果");
+    error.code = "errors.invalidBridgeResult";
+    throw error;
   }
   if (result.errno !== 0) {
-    throw new Error(result.stderr || "模块操作失败");
+    if (result.stderr) throw new Error(result.stderr);
+    const error = new Error("模块操作失败");
+    error.code = "errors.actionFailed";
+    throw error;
   }
   return result;
 };

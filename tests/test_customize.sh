@@ -121,7 +121,7 @@ assert_runtime_archive() {
     return
   fi
 
-  expected=$'META-INF/com/google/android/update-binary\nMETA-INF/com/google/android/updater-script\nconfig.prop\ncustomize.sh\nlib/google_update.sh\nlib/gpsu-components.txt\nlib/vivo-models.tsv\nlib/vivo_ota.sh\nlib/vivo_state.sh\nmodule.prop\nservice.sh\nsystem.prop\nuninstall.sh\nwebroot/assets/app.css\nwebroot/assets/app.js\nwebroot/assets/bg.jpg\nwebroot/assets/kernelsu.js\nwebroot/assets/state.js\nwebroot/index.html\nwebui-action.sh\nzygisk/arm64-v8a.so'
+  expected=$'META-INF/com/google/android/update-binary\nMETA-INF/com/google/android/updater-script\nconfig.prop\ncustomize.sh\nlib/google_update.sh\nlib/gpsu-components.txt\nlib/vivo-models.tsv\nlib/vivo_ota.sh\nlib/vivo_state.sh\nmodule.prop\nservice.sh\nsystem.prop\nuninstall.sh\nwebroot/assets/app.css\nwebroot/assets/app.js\nwebroot/assets/bg.jpg\nwebroot/assets/i18n.js\nwebroot/assets/kernelsu.js\nwebroot/assets/state.js\nwebroot/index.html\nwebui-action.sh\nzygisk/arm64-v8a.so'
   actual=$(printf '%s\n' "$actual" | tr -d '\r' | sed '/\/$/d' | LC_ALL=C sort)
   check 'archive contains exactly the runtime files' "$expected" "$actual"
 
@@ -235,8 +235,8 @@ assert_runtime_files_use_lf() {
     module.prop system.prop config.prop customize.sh service.sh uninstall.sh webui-action.sh
     lib/vivo_state.sh lib/google_update.sh lib/vivo_ota.sh lib/gpsu-components.txt
     lib/vivo-models.tsv webroot/index.html
-    webroot/assets/app.css webroot/assets/app.js webroot/assets/kernelsu.js
-    webroot/assets/state.js
+    webroot/assets/app.css webroot/assets/app.js webroot/assets/i18n.js
+    webroot/assets/kernelsu.js webroot/assets/state.js
     META-INF/com/google/android/update-binary
     META-INF/com/google/android/updater-script
   )
@@ -249,7 +249,7 @@ assert_runtime_files_use_lf() {
         "webui-action.sh", "lib/vivo_state.sh", "lib/google_update.sh", "lib/vivo_ota.sh",
         "lib/gpsu-components.txt", "lib/vivo-models.tsv",
         "webroot/index.html", "webroot/assets/app.css", "webroot/assets/app.js",
-        "webroot/assets/kernelsu.js", "webroot/assets/state.js",
+        "webroot/assets/i18n.js", "webroot/assets/kernelsu.js", "webroot/assets/state.js",
         "META-INF/com/google/android/update-binary", "META-INF/com/google/android/updater-script"
       )
       $bad = foreach ($file in $files) {
