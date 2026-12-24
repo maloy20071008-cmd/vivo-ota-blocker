@@ -26,15 +26,16 @@ assert.match(html, /tabindex="-1"/);
 for (const tag of html.match(/<button[^>]+role="switch"[^>]*>/g) ?? []) {
   assert.match(tag, /disabled/);
 }
-assert.equal((html.match(/<button[^>]+role="switch"[^>]*>/g) ?? []).length, 5);
+assert.equal((html.match(/<button[^>]+role="switch"[^>]*>/g) ?? []).length, 6);
 const functionsPanel = html.slice(html.indexOf('id="functions-panel"'), html.indexOf('id="device-panel"'));
 const devicePanel = html.slice(html.indexOf('id="device-panel"'), html.indexOf('id="about-panel"'));
-for (const id of ["ota-switch", "space-switch", "device-switch", "integrity-switch", "e2ee-switch"]) assert.match(functionsPanel, new RegExp(`id="${id}"`));
-for (const id of ["model-value", "version-value", "root-value", "ota-status-value", "space-status-value", "device-status-value", "integrity-status-value", "e2ee-status-value"]) {
+for (const id of ["ota-switch", "gpsu-switch", "space-switch", "device-switch", "integrity-switch", "e2ee-switch"]) assert.match(functionsPanel, new RegExp(`id="${id}"`));
+for (const id of ["model-value", "version-value", "root-value", "ota-status-value", "gpsu-status-value", "space-status-value", "device-status-value", "integrity-status-value", "e2ee-status-value"]) {
   assert.match(devicePanel, new RegExp(`id="${id}"`));
 }
 assert.doesNotMatch(functionsPanel, /id="model-value"/);
 assert.match(actionSource, /set ota 0/);
+assert.match(actionSource, /set gpsu 0/);
 assert.match(actionSource, /set space 1/);
 assert.match(actionSource, /set device 1/);
 assert.match(js, /is-locked/);
@@ -132,6 +133,7 @@ const validStatus = [
   "device_ui_locked=0",
   "integrity=1",
   "e2ee=0",
+  "gpsu=1",
 ].join("\n");
 const parsedStatus = stateModule.parseStatus(validStatus);
 assert.equal(parsedStatus.model, "vivo X200 Pro");
@@ -153,6 +155,8 @@ assert.equal(stateModule.selectMutationAction(loadingState, "ota", false), null)
 assert.equal(stateModule.selectMutationAction(bridgeMissingState, "space", false), null);
 assert.equal(stateModule.selectMutationAction(normalLockedState, "device", false), null);
 assert.equal(stateModule.selectMutationAction(abnormalReadyState, "ota", false), stateModule.ACTIONS.otaOn);
+assert.equal(stateModule.selectMutationAction(abnormalReadyState, "gpsu", false), stateModule.ACTIONS.gpsuOn);
+assert.equal(stateModule.selectMutationAction(abnormalReadyState, "gpsu", true), stateModule.ACTIONS.gpsuOff);
 assert.equal(stateModule.selectMutationAction(abnormalReadyState, "space", true), stateModule.ACTIONS.spaceOff);
 assert.equal(stateModule.selectMutationAction(abnormalReadyState, "device", false), stateModule.ACTIONS.deviceOn);
 assert.equal(stateModule.selectMutationAction(abnormalReadyState, "integrity", false), stateModule.ACTIONS.integrityOn);

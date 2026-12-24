@@ -31,6 +31,7 @@ jobs:
       - name: Shell tests
         run: |
           bash tests/test_vivo_state.sh
+          bash tests/test_vivo_ota.sh
           bash tests/test_webui_action.sh
           bash tests/test_customize.sh
 

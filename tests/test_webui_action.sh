@@ -93,6 +93,10 @@ assert_file_lacks() {
 run_action() {
   set +e
   OUTPUT=$(MODDIR="$TMP" VIVO_CONFIG_BACKEND=file PATH="$TEST_BIN:$PATH" \
+    GPSU_LOG="$TMP/block_gpsu.log" GPSU_IFW_DIR="$TMP/ifw" \
+    VIVO_OTA_LOG="$TMP/block_vivo_ota.log" \
+    VIVO_OTA_APPLIED_PACKAGES="$TMP/ota-applied-packages.list" \
+    VIVO_OTA_SETTINGS_DIR="$TMP/ota-settings-backup" \
     bash "$TMP/webui-action.sh" "$@" 2>&1)
   STATUS=$?
   set -e
@@ -100,20 +104,22 @@ run_action() {
 
 run_action status
 assert_equal 'status exits successfully' 0 "$STATUS"
-assert_equal 'status protocol is exactly eleven fixed lines' $'model=vivo X200 Pro\nversion=16.3.13.0.W10.V000L1\nroot=Unknown\nota=1\nspace=0\nspace_status=unknown\ndevice=0\ndevice_status=unknown\ndevice_ui_locked=1\nintegrity=0\ne2ee=1' "$OUTPUT"
+assert_equal 'status protocol is exactly twelve fixed lines' $'model=vivo X200 Pro\nversion=16.3.13.0.W10.V000L1\nroot=Unknown\nota=1\nspace=0\nspace_status=unknown\ndevice=0\ndevice_status=unknown\ndevice_ui_locked=1\nintegrity=0\ne2ee=1\ngpsu=1' "$OUTPUT"
 assert_line 'ota=1' "$OUTPUT"
 
 printf '%s\n' '16.3.13.0.W10.V000L1' > "$TMP/real-version"
-export PRODUCT_VERSION=16.3.13.999
+export PRODUCT_VERSION=16.999.999.999
 
 run_action set ota 0
 assert_equal 'ota set exits successfully' 0 "$STATUS"
 assert_line 'ota=0' "$OUTPUT"
+assert_file_contains "$TMP/block_vivo_ota.log" 'Restored vivo update packages and settings'
 
 run_action set ota 1
 assert_equal 'ota re-enable exits successfully after reboot override' 0 "$STATUS"
-assert_file_contains "$TMP/system.prop" 'ro.vivo.product.version.incremental=16.3.13.999'
+assert_file_contains "$TMP/system.prop" 'ro.vivo.product.version.incremental=16.999.999.999'
 assert_line 'version=16.3.13.0.W10.V000L1' "$OUTPUT"
+assert_file_contains "$TMP/block_vivo_ota.log" 'Done.'
 
 run_action set space 1
 assert_equal 'space set exits successfully' 0 "$STATUS"
@@ -129,7 +135,7 @@ assert_line 'device=0' "$OUTPUT"
 assert_line 'device_ui_locked=1' "$OUTPUT"
 assert_file_lacks "$TMP/system.prop" 'ro.vendor.seed.notification.isEnable_1=0'
 assert_file_lacks "$TMP/system.prop" 'ro.vendor.seed.notification.isEnable_3=0'
-assert_file_contains "$TMP/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ❌ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅'
+assert_file_contains "$TMP/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ❌ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 
 DEVICE_PASSED=yes run_action set device 0
 assert_nonzero
@@ -168,6 +174,17 @@ assert_line 'e2ee=0' "$OUTPUT"
 assert_file_lacks "$TMP/system.prop" 'persist.vivo.e2ee_force=1'
 run_action set e2ee 1
 assert_file_contains "$TMP/system.prop" 'persist.vivo.e2ee_force=1'
+
+run_action set gpsu 0
+assert_equal 'gpsu clear exits successfully' 0 "$STATUS"
+assert_line 'gpsu=0' "$OUTPUT"
+assert_file_contains "$TMP/config.prop" 'gpsu_enabled=0'
+run_action set gpsu 1
+assert_equal 'gpsu enable exits successfully' 0 "$STATUS"
+assert_line 'gpsu=1' "$OUTPUT"
+assert_file_contains "$TMP/config.prop" 'gpsu_enabled=1'
+assert_file_contains "$TMP/block_gpsu.log" 'Done.'
+assert_file_contains "$TMP/ifw/block_gpsu.xml" '<rules>'
 
 run_action set rogue 1
 assert_nonzero

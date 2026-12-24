@@ -2,6 +2,8 @@ export const ACTIONS = Object.freeze({
   status: "./webui-action.sh status",
   otaOn: "./webui-action.sh set ota 1",
   otaOff: "./webui-action.sh set ota 0",
+  gpsuOn: "./webui-action.sh set gpsu 1",
+  gpsuOff: "./webui-action.sh set gpsu 0",
   spaceOn: "./webui-action.sh set space 1",
   spaceOff: "./webui-action.sh set space 0",
   deviceOn: "./webui-action.sh set device 1",
@@ -25,8 +27,9 @@ const REQUIRED_STATUS_KEYS = Object.freeze([
   "device_ui_locked",
   "integrity",
   "e2ee",
+  "gpsu",
 ]);
-const SWITCH_STATUS_KEYS = new Set(["ota", "space", "device", "device_ui_locked", "integrity", "e2ee"]);
+const SWITCH_STATUS_KEYS = new Set(["ota", "space", "device", "device_ui_locked", "integrity", "e2ee", "gpsu"]);
 const DETECTION_STATUS_VALUES = new Set(["normal", "abnormal", "unknown"]);
 
 export const createLifecycle = () => ({
@@ -98,7 +101,7 @@ export const parseStatus = (stdout) => {
 };
 
 export const canMutate = (state, name) => {
-  if (!Object.hasOwn({ ota: true, space: true, device: true, integrity: true, e2ee: true }, name)) return false;
+  if (!Object.hasOwn({ ota: true, gpsu: true, space: true, device: true, integrity: true, e2ee: true }, name)) return false;
   if (!state.ready || state.busy || state.demo || !isTrustedModuleDir(state.moduleDir)) return false;
   if (name !== "device") return true;
   return state.status?.device_status === "abnormal" && state.status?.device_ui_locked === "0";
@@ -107,6 +110,7 @@ export const canMutate = (state, name) => {
 export const selectMutationAction = (state, name, isOn) => {
   if (!canMutate(state, name)) return null;
   if (name === "ota") return isOn ? ACTIONS.otaOff : ACTIONS.otaOn;
+  if (name === "gpsu") return isOn ? ACTIONS.gpsuOff : ACTIONS.gpsuOn;
   if (name === "space") return isOn ? ACTIONS.spaceOff : ACTIONS.spaceOn;
   if (name === "integrity") return isOn ? ACTIONS.integrityOff : ACTIONS.integrityOn;
   if (name === "e2ee") return isOn ? ACTIONS.e2eeOff : ACTIONS.e2eeOn;

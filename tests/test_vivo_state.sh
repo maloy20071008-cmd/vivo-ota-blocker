@@ -16,7 +16,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "$MODDIR" "$TEST_BIN"
+mkdir -p "$MODDIR/lib" "$TEST_BIN"
+cp "$(cd "$(dirname "$0")/.." && pwd)/module/lib/vivo-models.tsv" "$MODDIR/lib/vivo-models.tsv"
 cat > "$MODDIR/module.prop" <<'EOF'
 id=block_vivo_ota
 name=vivo 屏蔽系统更新
@@ -54,8 +55,21 @@ seed=
 rpmb=
 verifiedbootstate=
 veritymode=
+product_market_name=
 product_model=
+product_brand=
+product_model_codename=
 product_version=
+legacy_full_version=
+legacy_system_version=
+bbk_version=
+carton_version=
+default_version=
+dyn_product_version=
+dyn_software_version=
+build_version_incremental=
+build_version=
+android_build_incremental=
 
 getprop() {
   case "$1" in
@@ -65,8 +79,21 @@ getprop() {
     ro.vendor.rpmb.customize) printf '%s' "$rpmb" ;;
     ro.boot.verifiedbootstate) printf '%s' "$verifiedbootstate" ;;
     ro.boot.veritymode) printf '%s' "$veritymode" ;;
-    ro.vivo.market.name) printf '%s' "$product_model" ;;
+    ro.vivo.market.name) printf '%s' "$product_market_name" ;;
+    ro.product.model) printf '%s' "$product_model" ;;
+    ro.product.brand) printf '%s' "$product_brand" ;;
+    ro.product.model.bbk) printf '%s' "$product_model_codename" ;;
     ro.vivo.product.version.incremental) printf '%s' "$product_version" ;;
+    ro.vivo.product.version) printf '%s' "$legacy_full_version" ;;
+    ro.vivo.system.product.version) printf '%s' "$legacy_system_version" ;;
+    ro.build.version.bbk) printf '%s' "$bbk_version" ;;
+    ro.vivo.carton.version) printf '%s' "$carton_version" ;;
+    ro.vivo.default.version) printf '%s' "$default_version" ;;
+    ro.vivo.dyn.product.version) printf '%s' "$dyn_product_version" ;;
+    ro.vivo.dyn.software.version) printf '%s' "$dyn_software_version" ;;
+    ro.vivo.build.version.incremental) printf '%s' "$build_version_incremental" ;;
+    ro.vivo.build.version) printf '%s' "$build_version" ;;
+    ro.build.version.incremental) printf '%s' "$android_build_incremental" ;;
     *) return 1 ;;
   esac
 }
@@ -115,9 +142,143 @@ check "unknown status is not repaired" '❌' "$(description_symbol unknown 1)"
 
 check "newline is removed from model" "vivo X200 Pro" "$(sanitize_single_line $'vivo X200\nPro')"
 
-check "long vivo version is transformed to X.Y.Z.999" "16.3.13.999" "$(transform_ota_version '16.3.13.0.W10.V000L1')"
-check "forged vivo version transformation is idempotent" "16.3.13.999" "$(transform_ota_version '16.3.13.999')"
-check "letter prefixed vivo version keeps its prefix" "PD2301B_A_16.3.13.999" "$(transform_ota_version 'PD2301B_A_16.3.13.0.W10.V000L1')"
+check "long vivo version is lifted above future updates" "16.999.999.999" "$(transform_ota_version '16.3.13.0.W10.V000L1')"
+check "forged vivo version transformation is idempotent" "16.999.999.999" "$(transform_ota_version '16.999.999.999')"
+check "letter prefixed vivo version keeps its prefix" "PD2301B_A_16.999.999.999" "$(transform_ota_version 'PD2301B_A_16.3.13.0.W10.V000L1')"
+check "version on .19 also blocks future updates" "16.999.999.999" "$(transform_ota_version '16.1.19.0.W30.V000L1')"
+check "current Z10x/T4x version blocks future updates" "16.999.999.999" "$(transform_ota_version '16.1.20.1.W30.V000L1')"
+check "prefixed forged version transformation is idempotent" "PD2301B_A_16.999.999.999" "$(transform_ota_version 'PD2301B_A_16.999.999.999')"
+check "old Funtouch prefixed version keeps its prefix" "PD2054B_A_1.999.999.999" "$(transform_ota_version 'PD2054B_A_1.20.10')"
+check "old Funtouch prefixed version has numeric form" "1.999.999.999" "$(transform_ota_version_numeric 'PD2054B_A_1.20.10')"
+check "short legacy vivo version is lifted" "8.999.999.999" "$(transform_ota_version '8.70.9')"
+check "recovery suffix version is lifted" "6.999.999.999" "$(transform_ota_version '6.17.3-forRecovery')"
+for bad_tail in '16.1abc' '16.' '16.1..2' '16.1.'; do
+  if transform_ota_version "$bad_tail" >/dev/null; then
+    printf 'FAIL: malformed version %s was accepted\n' "$bad_tail" >&2
+    failures=$((failures + 1))
+  else
+    printf 'PASS: malformed version %s is rejected\n' "$bad_tail"
+  fi
+done
+if is_trusted_real_version '16.1.20.1.W30.V000L1'; then
+  printf 'PASS: genuine vivo version is trusted as real\n'
+else
+  printf 'FAIL: genuine vivo version is rejected\n' >&2
+  failures=$((failures + 1))
+fi
+if is_trusted_real_version '16.3.13.999'; then
+  printf 'FAIL: old forged .999 version is accepted as real\n' >&2
+  failures=$((failures + 1))
+else
+  printf 'PASS: old forged .999 version is rejected\n'
+fi
+if is_trusted_real_version '16.999.999.999'; then
+  printf 'FAIL: new forged max version is accepted as real\n' >&2
+  failures=$((failures + 1))
+else
+  printf 'PASS: new forged max version is rejected\n'
+fi
+if is_trusted_real_version 'PD2054B_A_1.20.10'; then
+  printf 'PASS: old Funtouch prefixed version is trusted as real\n'
+else
+  printf 'FAIL: old Funtouch prefixed version is rejected\n' >&2
+  failures=$((failures + 1))
+fi
+if is_trusted_real_version 'PD2054B_A_1.999.999.999'; then
+  printf 'FAIL: prefixed forged max version is accepted as real\n' >&2
+  failures=$((failures + 1))
+else
+  printf 'PASS: prefixed forged max version is rejected\n'
+fi
+product_model=I2404
+check "iQOO Z10x model is identified" "iQOO Z10x (I2404)" "$(get_device_model)"
+product_model=V2437
+check "vivo T4x 5G model is identified" "vivo T4x 5G (V2437)" "$(get_device_model)"
+product_model=V2413 product_brand=vivo
+check "catalog model resolves a vivo marketing name" "vivo X200 Pro (V2413)" "$(get_device_model)"
+product_model=V2054A product_brand=iqoo
+check "brand-specific iQOO model mapping is used" "iQOO U3x (V2054A)" "$(get_device_model)"
+product_model=V2054A product_brand=vivo
+check "brand-specific vivo model mapping is used" "vivo Y31s (V2054A)" "$(get_device_model)"
+product_model= product_brand=iqoo product_model_codename=PD2445F_EX
+check "codename fallback identifies iQOO Z10x" "iQOO Z10x (PD2445F_EX)" "$(get_device_model)"
+product_model= product_brand=vivo product_model_codename=PD2445F_EX
+check "codename fallback identifies vivo T4x 5G" "vivo T4x 5G (PD2445F_EX)" "$(get_device_model)"
+product_model= product_brand= product_model_codename=
+product_model='vivo X200 Pro'
+check "unknown model falls back to the raw prop" "vivo X200 Pro" "$(get_device_model)"
+product_model=
+
+# 多代固件版本属性：主属性缺失或被旧版伪装时，从完整格式属性恢复真实版本。
+product_version=
+legacy_full_version=PD2054B_A_1.20.10
+check "old Funtouch full version prop is discovered" "PD2054B_A_1.20.10" "$(read_reported_ota_version)"
+check "install resolves real version from old Funtouch props" "PD2054B_A_1.20.10" "$(resolve_install_real_version '1.999.999.999')"
+product_version=16.1.20.1.999
+legacy_full_version=PD2445BF_EX_A_16.1.20.1.W30.V000L1
+legacy_system_version=PD2445F_EX_A_16.1.20.1.W30
+bbk_version=PD2445BF_EX_A_16.1.20.1.W30.V000L1
+carton_version=PD2445BF_EX_A_16.1.20.1.W30.V000L1
+default_version=PD2445F_EX_A_16.1.20.1.W30.V000L1
+dyn_product_version=PD2445F_EX_A_16.1.20.1.W30
+dyn_software_version=PD2445F_EX_A_16.1.20.1.W30
+build_version_incremental=16.1.20.1.W30
+build_version=PD2445BF_EX_A_16.1.20.1.W30
+android_build_incremental=compiler261116112719
+check "forged primary version falls back to full firmware prop" "PD2445BF_EX_A_16.1.20.1.W30.V000L1" "$(get_real_version)"
+check "install resolves real version from full firmware prop" "PD2445BF_EX_A_16.1.20.1.W30.V000L1" "$(resolve_install_real_version '16.999.999.999')"
+
+product_version=16.1.20.1.W30.V000L1
+config_set ota_enabled 1
+config_set space_enabled 0
+config_set device_enabled 0
+config_set e2ee_enabled 0
+render_system_prop '16.1.20.1.W30.V000L1'
+expected_multi_prop='ro.vivo.product.version.incremental=16.999.999.999
+ro.vivo.product.version=PD2445BF_EX_A_16.999.999.999
+ro.vivo.system.product.version=PD2445F_EX_A_16.999.999.999
+ro.build.version.bbk=PD2445BF_EX_A_16.999.999.999
+ro.vivo.carton.version=PD2445BF_EX_A_16.999.999.999
+ro.vivo.default.version=PD2445F_EX_A_16.999.999.999
+ro.vivo.dyn.product.version=PD2445F_EX_A_16.999.999.999
+ro.vivo.dyn.software.version=PD2445F_EX_A_16.999.999.999
+ro.vivo.build.version.incremental=16.999.999.999
+ro.vivo.build.version=PD2445BF_EX_A_16.999.999.999'
+check "all present vivo firmware props are spoofed in their original format" "$expected_multi_prop" "$(cat "$MODDIR/system.prop")"
+
+product_version=
+legacy_full_version=PD2054B_A_1.20.10
+legacy_system_version=
+bbk_version=PD2054B_A_1.20.10
+carton_version=
+default_version=
+dyn_product_version=
+dyn_software_version=
+build_version_incremental=1.20.10
+build_version=
+android_build_incremental=
+render_system_prop 'PD2054B_A_1.20.10'
+expected_old_prop='ro.vivo.product.version.incremental=1.999.999.999
+ro.vivo.product.version=PD2054B_A_1.999.999.999
+ro.build.version.bbk=PD2054B_A_1.999.999.999
+ro.vivo.build.version.incremental=1.999.999.999'
+check "old Funtouch device writes numeric primary and prefixed extra props" "$expected_old_prop" "$(cat "$MODDIR/system.prop")"
+product_version=
+legacy_full_version=
+legacy_system_version=
+bbk_version=
+carton_version=
+default_version=
+dyn_product_version=
+dyn_software_version=
+build_version_incremental=
+build_version=
+android_build_incremental=
+config_set ota_enabled 0
+config_set space_enabled 0
+config_set device_enabled 0
+config_set e2ee_enabled 1
+
 if transform_ota_version 'invalid-version' >/dev/null; then
   printf 'FAIL: invalid vivo version transformation is rejected\n' >&2
   failures=$((failures + 1))
@@ -128,7 +289,7 @@ fi
 config_set ota_enabled 1
 config_set space_enabled 1
 config_set device_enabled 1
-expected_system_prop='ro.vivo.product.version.incremental=16.3.13.999
+expected_system_prop='ro.vivo.product.version.incremental=16.999.999.999
 ro.vendor.seed.notification.isEnable_2=0
 ro.vendor.seed.notification.isEnable_1=0
 ro.vendor.seed.notification.isEnable_3=0
@@ -202,7 +363,7 @@ expected_module_prop='id=block_vivo_ota
 name=vivo 屏蔽系统更新
 versionCode=120
 author=test author
-description=当前机型: vivo X200 injected=model | 系统版本: 16.3 injected=version | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅'
+description=当前机型: vivo X200 injected=model | 系统版本: 16.3 injected=version | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 check "description only changes its own sanitized line" "$expected_module_prop" "$(cat "$MODDIR/module.prop")"
 
 product_version=16.3.13.999
@@ -212,7 +373,7 @@ product_model='vivo\X200'
 product_version='16.3\13'
 preserve_real_version "$product_version"
 refresh_description
-check "description preserves literal backslashes" 'description=当前机型: vivo\X200 | 系统版本: 16.3\13 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅' "$(tail -n 1 "$MODDIR/module.prop")"
+check "description preserves literal backslashes" 'description=当前机型: vivo\X200 | 系统版本: 16.3\13 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅ | Google更新屏蔽: ✅' "$(tail -n 1 "$MODDIR/module.prop")"
 
 VIVO_CONFIG_BACKEND=ksu
 PATH="$TEST_BIN:$ORIGINAL_PATH"
@@ -221,7 +382,7 @@ export FAKE_KSUD_LOG
 FAKE_KSUD_EXIT=0
 FAKE_KSUD_OUTPUT=1
 refresh_description
-check "KSU description override is stored" 'block_vivo_ota|module|config|set|override.description|当前机型: vivo\X200 | 系统版本: 16.3\13 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅' "$(cat "$FAKE_KSUD_LOG")"
+check "KSU description override is stored" 'block_vivo_ota|module|config|set|override.description|当前机型: vivo\X200 | 系统版本: 16.3\13 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅ | Google更新屏蔽: ✅' "$(cat "$FAKE_KSUD_LOG")"
 
 FAKE_KSUD_OUTPUT=not-a-flag
 passed= oem= seed= rpmb=
@@ -235,7 +396,8 @@ device=1
 device_status=unknown
 device_ui_locked=0
 integrity=0
-e2ee=1'
+e2ee=1
+gpsu=1'
 check "malformed KSU status uses the synchronized file fallback" "$expected_status" "$(emit_status)"
 VIVO_CONFIG_BACKEND=file
 PATH=$ORIGINAL_PATH

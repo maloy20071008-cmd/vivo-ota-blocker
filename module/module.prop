@@ -1,6 +1,6 @@
 id=block_vivo_ota
 name=vivo 系统更新屏蔽与异常修复
-version=v1.6
-versionCode=160
+version=v1.8
+versionCode=180
 author=鱼鱼（后续维护者） | 原作者：酷狗贼
 description=安装后显示当前机型与配置状态

@@ -91,7 +91,11 @@ main() {
 
   if command -v set_perm >/dev/null 2>&1; then
     [ -f "$MODPATH/webui-action.sh" ] && set_perm "$MODPATH/webui-action.sh" 0 0 0755
+    [ -f "$MODPATH/service.sh" ] && set_perm "$MODPATH/service.sh" 0 0 0755
+    [ -f "$MODPATH/uninstall.sh" ] && set_perm "$MODPATH/uninstall.sh" 0 0 0755
     [ -f "$MODPATH/lib/vivo_state.sh" ] && set_perm "$MODPATH/lib/vivo_state.sh" 0 0 0755
+    [ -f "$MODPATH/lib/google_update.sh" ] && set_perm "$MODPATH/lib/google_update.sh" 0 0 0755
+    [ -f "$MODPATH/lib/vivo_ota.sh" ] && set_perm "$MODPATH/lib/vivo_ota.sh" 0 0 0755
   fi
 
   ui_print '－ ●欢迎使用本模块！●'
@@ -104,7 +108,7 @@ main() {
   else
     ui_print '! 读取不到可识别的真实系统版本，将继续安装'
   fi
-  model=$(_vivo_get_first_prop ro.vivo.market.name ro.product.marketname ro.product.model)
+  model=$(get_device_model)
   model=${model:-Unknown}
   device_state=$(detect_device_status)
   space_state=$(detect_space_status)
@@ -184,6 +188,7 @@ main() {
   if [ "$(config_get device_enabled)" = 1 ]; then ui_print '  - ✓ 设备异常屏蔽'; fi
   if [ "$(config_get integrity_enabled)" = 1 ]; then ui_print '  - ✓ 系统完整性伪装'; fi
   [ "$(config_get e2ee_enabled)" = 1 ] && ui_print '  - ✓ e2ee 强开（云空间/查找/密码箱）'
+  [ "$(config_get gpsu_enabled)" = 1 ] && ui_print '  - ✓ Google 更新屏蔽（Play 系统更新）'
   ui_print '－ ●安装完成●'
 }
 

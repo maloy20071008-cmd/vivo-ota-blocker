@@ -11,6 +11,8 @@ RUNTIME_ROOTS = (
     "system.prop",
     "config.prop",
     "customize.sh",
+    "service.sh",
+    "uninstall.sh",
     "webui-action.sh",
     "lib",
     "webroot",
@@ -19,8 +21,12 @@ RUNTIME_ROOTS = (
 )
 EXECUTABLES = {
     "customize.sh",
+    "service.sh",
+    "uninstall.sh",
     "webui-action.sh",
     "lib/vivo_state.sh",
+    "lib/google_update.sh",
+    "lib/vivo_ota.sh",
     "META-INF/com/google/android/update-binary",
 }
 FIXED_TIMESTAMP = (2000, 1, 1, 0, 0, 0)

@@ -1,0 +1,22 @@
+# Format: full component (pkg/class) or "pkg:<package>" to disable a whole package
+# --- GMS system update ---
+com.google.android.gms/.update.SystemUpdateActivity
+com.google.android.gms/.update.SystemUpdateService
+com.google.android.gms/.update.SystemUpdateService$ActiveReceiver
+com.google.android.gms/.update.SystemUpdateService$ActiveService
+com.google.android.gms/.update.SystemUpdateService$Receiver
+com.google.android.gms/.update.SystemUpdateService$SecretCodeReceiver
+com.google.android.gms/.update.SystemUpdateGcmTaskService
+com.google.android.gms/.update.SystemUpdatePersistentListenerService
+com.google.android.gms/.update.SystemUpdateReceiver
+com.google.android.gms/.update.phone.PopupDialog
+com.google.android.gms/.update.OtaSuggestionActivity
+# --- GSF (Google Services Framework) update ---
+com.google.android.gsf/.update.SystemUpdateService
+com.google.android.gsf/.update.SystemUpdateService$Receiver
+# --- Factory OTA package (only if installed) ---
+pkg:com.google.android.factoryota
+# --- Play Store (Finsky) Google Play system update page ---
+com.android.vending/com.google.android.finsky.systemupdateactivity.SystemUpdateActivityV2Alias
+com.android.vending/com.google.android.finsky.systemupdateactivity.SystemUpdateActivityV2
+com.android.vending/com.google.android.finsky.systemupdateactivity.SystemUpdateActivity

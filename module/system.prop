@@ -1,2 +1,2 @@
 # 此文件在安装时由 customize.sh 根据设备真实版本号写入伪装版本
-# 例如：ro.vivo.product.version.incremental=16.3.13.999
+# 例如：ro.vivo.product.version.incremental=16.999.999.999

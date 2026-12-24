@@ -17,6 +17,7 @@ const app = document.querySelector("#app");
 const banner = document.querySelector("#state-banner");
 const controls = Object.freeze({
   ota: document.querySelector("#ota-switch"),
+  gpsu: document.querySelector("#gpsu-switch"),
   space: document.querySelector("#space-switch"),
   device: document.querySelector("#device-switch"),
   integrity: document.querySelector("#integrity-switch"),
@@ -27,6 +28,7 @@ const values = Object.freeze({
   version: document.querySelector("#version-value"),
   root: document.querySelector("#root-value"),
   otaStatus: document.querySelector("#ota-status-value"),
+  gpsuStatus: document.querySelector("#gpsu-status-value"),
   spaceStatus: document.querySelector("#space-status-value"),
   deviceStatus: document.querySelector("#device-status-value"),
   integrityStatus: document.querySelector("#integrity-status-value"),
@@ -89,6 +91,7 @@ const renderStatus = () => {
   setText(values.version, current.version || "未知版本");
   setText(values.root, current.root || "已连接");
   setStatusSymbol(values.otaStatus, current.ota === "1");
+  setStatusSymbol(values.gpsuStatus, current.gpsu === "1");
   setDetectionSymbol(values.spaceStatus, current.space_status, current.space === "1");
   if (normalLocked) {
     setDetectionSymbol(values.deviceStatus, "normal", current.device === "1");
@@ -100,6 +103,7 @@ const renderStatus = () => {
 
   const interactionsDisabled = isInteractionDisabled(state.lifecycle);
   setSwitch("ota", current.ota === "1", interactionsDisabled);
+  setSwitch("gpsu", current.gpsu === "1", interactionsDisabled);
   setSwitch("space", current.space === "1", interactionsDisabled);
   setSwitch("integrity", current.integrity === "1", interactionsDisabled);
   setSwitch("e2ee", current.e2ee === "1", interactionsDisabled);
@@ -125,6 +129,7 @@ const showDemo = () => {
     version: "仅展示",
     root: "未连接 KernelSU",
     ota: "1",
+    gpsu: "1",
     space: "0",
     space_status: "unknown",
     device: "0",

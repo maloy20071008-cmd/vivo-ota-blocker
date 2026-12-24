@@ -13,6 +13,7 @@ const validStatus = ({ device = "0", deviceStatus = "abnormal", spaceStatus = "a
   `device_ui_locked=${locked}`,
   "integrity=1",
   "e2ee=1",
+  "gpsu=1",
 ].join("\n");
 
 class FakeClassList {
@@ -83,6 +84,7 @@ const createHarness = (bridge) => {
   add("bridge-indicator");
   const switches = {
     ota: add("ota-switch"),
+    gpsu: add("gpsu-switch"),
     space: add("space-switch"),
     device: add("device-switch"),
     integrity: add("integrity-switch"),
@@ -92,6 +94,7 @@ const createHarness = (bridge) => {
   add("version-value");
   add("root-value");
   add("ota-status-value");
+  add("gpsu-status-value");
   add("space-status-value");
   add("device-status-value");
   add("integrity-status-value");
@@ -289,6 +292,34 @@ for (const failure of [
   assert.equal(harness.app.dataset.state, "success");
   assert.equal(harness.switches.integrity.getAttribute("aria-checked"), "true");
   assert.equal(harness.switches.e2ee.getAttribute("aria-checked"), "true");
+  assert.equal(harness.switches.gpsu.getAttribute("aria-checked"), "true");
+  assert.equal(harness.elements.get("#gpsu-status-value").textContent, "✅");
+}
+
+{
+  const calls = [];
+  let statusCalls = 0;
+  const harness = await loadApp({
+    moduleInfo: () => JSON.stringify({ path: moduleDir }),
+    exec(command, options) {
+      calls.push({ command, options });
+      if (command === "./webui-action.sh status") {
+        statusCalls += 1;
+        return Promise.resolve({ errno: 0, stdout: validStatus() }).then((result) => ({
+          ...result,
+          stdout: result.stdout.replace(/^gpsu=.*$/m, statusCalls > 1 ? "gpsu=0" : "gpsu=1"),
+        }));
+      }
+      return Promise.resolve({ errno: 0, stdout: validStatus() });
+    },
+    enableEdgeToEdge() {},
+    toast() {},
+  });
+  harness.switches.gpsu.click();
+  await ticks();
+  assert.equal(calls[1].command, "./webui-action.sh set gpsu 0");
+  assert.equal(harness.switches.gpsu.getAttribute("aria-checked"), "false");
+  assert.equal(harness.elements.get("#gpsu-status-value").textContent, "❌");
 }
 
 console.log("WebUI app integration passed");

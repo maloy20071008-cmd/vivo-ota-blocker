@@ -4,6 +4,10 @@ MODDIR=${MODDIR:-"$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"}
 
 # shellcheck source=lib/vivo_state.sh
 . "$MODDIR/lib/vivo_state.sh" || exit 1
+# shellcheck source=lib/google_update.sh
+. "$MODDIR/lib/google_update.sh" || exit 1
+# shellcheck source=lib/vivo_ota.sh
+. "$MODDIR/lib/vivo_ota.sh" || exit 1
 initialize_config_backend || exit 1
 
 reject() {
@@ -24,7 +28,7 @@ fi
 [ "$1" = set ] || reject
 
 case "$2:$3" in
-  ota:0|ota:1|space:0|space:1|device:0|device:1|integrity:0|integrity:1|e2ee:0|e2ee:1) ;;
+  ota:0|ota:1|space:0|space:1|device:0|device:1|integrity:0|integrity:1|e2ee:0|e2ee:1|gpsu:0|gpsu:1) ;;
   *) reject ;;
 esac
 
@@ -36,6 +40,11 @@ reconcile_device_state || {
 case "$2:$3" in
   ota:0|ota:1)
     config_set ota_enabled "$3" || exit 1
+    if [ "$3" = 1 ]; then
+      vivo_ota_apply || exit 1
+    else
+      vivo_ota_restore || exit 1
+    fi
     ;;
   space:0|space:1)
     config_set space_enabled "$3" || exit 1
@@ -50,6 +59,14 @@ case "$2:$3" in
     ;;
   e2ee:0|e2ee:1)
     config_set e2ee_enabled "$3" || exit 1
+    ;;
+  gpsu:0|gpsu:1)
+    config_set gpsu_enabled "$3" || exit 1
+    if [ "$3" = 1 ]; then
+      gpsu_apply || exit 1
+    else
+      gpsu_restore || exit 1
+    fi
     ;;
 esac
 

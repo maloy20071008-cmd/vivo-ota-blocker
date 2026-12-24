@@ -121,7 +121,7 @@ assert_runtime_archive() {
     return
   fi
 
-  expected=$'META-INF/com/google/android/update-binary\nMETA-INF/com/google/android/updater-script\nconfig.prop\ncustomize.sh\nlib/vivo_state.sh\nmodule.prop\nsystem.prop\nwebroot/assets/app.css\nwebroot/assets/app.js\nwebroot/assets/bg.jpg\nwebroot/assets/kernelsu.js\nwebroot/assets/state.js\nwebroot/index.html\nwebui-action.sh\nzygisk/arm64-v8a.so'
+  expected=$'META-INF/com/google/android/update-binary\nMETA-INF/com/google/android/updater-script\nconfig.prop\ncustomize.sh\nlib/google_update.sh\nlib/gpsu-components.txt\nlib/vivo-models.tsv\nlib/vivo_ota.sh\nlib/vivo_state.sh\nmodule.prop\nservice.sh\nsystem.prop\nuninstall.sh\nwebroot/assets/app.css\nwebroot/assets/app.js\nwebroot/assets/bg.jpg\nwebroot/assets/kernelsu.js\nwebroot/assets/state.js\nwebroot/index.html\nwebui-action.sh\nzygisk/arm64-v8a.so'
   actual=$(printf '%s\n' "$actual" | tr -d '\r' | sed '/\/$/d' | LC_ALL=C sort)
   check 'archive contains exactly the runtime files' "$expected" "$actual"
 
@@ -232,9 +232,11 @@ assert_archive_reader_prefers_unzip() {
 assert_runtime_files_use_lf() {
   local path bad_files
   local -a runtime_files=(
-    module.prop system.prop config.prop customize.sh webui-action.sh
-    lib/vivo_state.sh webroot/index.html webroot/assets/app.css
-    webroot/assets/app.js webroot/assets/kernelsu.js webroot/assets/state.js
+    module.prop system.prop config.prop customize.sh service.sh uninstall.sh webui-action.sh
+    lib/vivo_state.sh lib/google_update.sh lib/vivo_ota.sh lib/gpsu-components.txt
+    lib/vivo-models.tsv webroot/index.html
+    webroot/assets/app.css webroot/assets/app.js webroot/assets/kernelsu.js
+    webroot/assets/state.js
     META-INF/com/google/android/update-binary
     META-INF/com/google/android/updater-script
   )
@@ -243,9 +245,11 @@ assert_runtime_files_use_lf() {
     if ! bad_files=$(powershell.exe -NoProfile -Command '
       $moduleDir = Join-Path (Get-Location) "module"
       $files = @(
-        "module.prop", "system.prop", "config.prop", "customize.sh", "webui-action.sh",
-        "lib/vivo_state.sh", "webroot/index.html", "webroot/assets/app.css",
-        "webroot/assets/app.js", "webroot/assets/kernelsu.js", "webroot/assets/state.js",
+        "module.prop", "system.prop", "config.prop", "customize.sh", "service.sh", "uninstall.sh",
+        "webui-action.sh", "lib/vivo_state.sh", "lib/google_update.sh", "lib/vivo_ota.sh",
+        "lib/gpsu-components.txt", "lib/vivo-models.tsv",
+        "webroot/index.html", "webroot/assets/app.css", "webroot/assets/app.js",
+        "webroot/assets/kernelsu.js", "webroot/assets/state.js",
         "META-INF/com/google/android/update-binary", "META-INF/com/google/android/updater-script"
       )
       $bad = foreach ($file in $files) {
@@ -305,7 +309,7 @@ expected_code=$(printf '%s' "${MODULE_VERSION#v}" | awk -F. '{n = $1 * 100 + $2 
 check 'versionCode matches version' "versionCode=$expected_code" "$(sed -n '4p' "$MODULE_DIR/module.prop")"
 check 'module author is present' 'author' "$(sed -n '5p' "$MODULE_DIR/module.prop" | cut -d= -f1)"
 check 'module description is present' 'description' "$(sed -n '6p' "$MODULE_DIR/module.prop" | cut -d= -f1)"
-check 'default installer config' $'ota_enabled=1\nspace_enabled=0\ndevice_enabled=0\ndevice_ui_locked=0\nintegrity_enabled=1\ne2ee_enabled=1' "$(cat "$MODULE_DIR/config.prop")"
+check 'default installer config' $'ota_enabled=1\nspace_enabled=0\ndevice_enabled=0\ndevice_ui_locked=0\nintegrity_enabled=1\ne2ee_enabled=1\ngpsu_enabled=1' "$(cat "$MODULE_DIR/config.prop")"
 
 assert_not_contains "$MODULE_DIR/customize.sh" 'get_wechat_'
 assert_not_contains "$MODULE_DIR/customize.sh" 'get_coolapk_'
@@ -394,9 +398,9 @@ sed 's/^integrity_enabled=.*/integrity_enabled=0/' "$MODULE_DIR/config.prop" > "
 CONFIG_FIXTURE="$INTEGRITY_OFF_CONFIG"
 run_install normal_normal yes green enforcing ''
 assert_config 1 0 0 1
-assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.3.13.999'
+assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.999.999.999'
 check 'normal install preserves real version for display' '16.3.13.0.W10.V000L1' "$(cat "$CASE_DIR/real-version")"
-assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅'
+assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 assert_file_lacks "$CASE_DIR/system.prop" 'ro.vendor.seed.notification.isEnable_1=0'
 assert_file_lacks "$CASE_DIR/system.prop" 'ro.vendor.seed.notification.isEnable_3=0'
 assert_not_contains "$CASE_DIR/module.prop" 'OriginOS 3-7 通用'
@@ -410,12 +414,12 @@ assert_text_not_contains "$INSTALL_OUTPUT" '音量+：修复[推荐]'
 PRIOR_MODULE_DIR="$CASE_ROOT/installed-block-vivo-ota"
 mkdir -p "$PRIOR_MODULE_DIR"
 printf '%s\n' '16.3.13.0.W10.V000L1' > "$PRIOR_MODULE_DIR/real-version"
-INSTALL_PRODUCT_VERSION=16.3.13.999
+INSTALL_PRODUCT_VERSION=16.999.999.999
 INSTALL_PRIOR_MODULE_DIR="$PRIOR_MODULE_DIR"
 run_install update_after_reboot yes green enforcing ''
 check 'module update preserves the installed trusted real version' '16.3.13.0.W10.V000L1' "$(cat "$CASE_DIR/real-version")"
-assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.3.13.999'
-assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅'
+assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.999.999.999'
+assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ❌ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 assert_text_contains "$INSTALL_OUTPUT" '版本：16.3.13.0.W10.V000L1'
 unset INSTALL_PRODUCT_VERSION INSTALL_PRIOR_MODULE_DIR
 
@@ -429,11 +433,11 @@ versionCode=120
 author=酷安@酷狗贼 | 刷机|ROOT 加群 1039639227
 description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞
 EOF
-INSTALL_PRODUCT_VERSION=16.3.13.999
+INSTALL_PRODUCT_VERSION=16.999.999.999
 INSTALL_PRIOR_MODULE_DIR="$PRIOR_PROP_MODULE_DIR"
 run_install update_from_prior_module_prop yes green enforcing ''
 check 'module update reads real version from prior module.prop' '16.3.13.0.W10.V000L1' "$(cat "$CASE_DIR/real-version")"
-assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.3.13.999'
+assert_file_contains "$CASE_DIR/system.prop" 'ro.vivo.product.version.incremental=16.999.999.999'
 assert_text_contains "$INSTALL_OUTPUT" '版本：16.3.13.0.W10.V000L1'
 unset INSTALL_PRODUCT_VERSION INSTALL_PRIOR_MODULE_DIR
 
@@ -492,7 +496,7 @@ assert_file_contains "$CASE_DIR/system.prop" 'persist.sys.is_root=0'
 assert_file_contains "$CASE_DIR/system.prop" 'ro.vendor.seed.notification.isEnable_1=0'
 assert_file_contains "$CASE_DIR/system.prop" 'ro.vendor.seed.notification.isEnable_2=0'
 assert_file_contains "$CASE_DIR/system.prop" 'persist.vivo.e2ee_force=1'
-assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅'
+assert_file_contains "$CASE_DIR/module.prop" 'description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 
 KSU_TEST_BIN="$CASE_ROOT/ksu-bin"
 FAKE_KSUD_LOG="$CASE_ROOT/ksud.log"
@@ -519,7 +523,7 @@ export FAKE_KSUD_LOG
 run_install kernelsu_backend yes green enforcing ''
 assert_config 1 0 0 1
 assert_file_contains "$FAKE_KSUD_LOG" 'ota_enabled=1'
-assert_file_contains "$FAKE_KSUD_LOG" 'override.description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅'
+assert_file_contains "$FAKE_KSUD_LOG" 'override.description=当前机型: vivo X200 Pro | 系统版本: 16.3.13.0.W10.V000L1 | OTA屏蔽: ✅ | 数据空间屏蔽: ∞ | 设备异常屏蔽: ∞ | 完整性伪装: ✅ | e2ee强开: ✅ | Google更新屏蔽: ✅'
 unset INSTALL_KSU INSTALL_MAGISK_VER_CODE INSTALL_PATH FAKE_KSUD_LOG
 
 rm -rf "$GETEVENT_TMP" "$CASE_ROOT"

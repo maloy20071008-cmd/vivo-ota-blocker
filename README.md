@@ -1,8 +1,8 @@
 # vivo OTA Blocker
 
-用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.6**（`versionCode=160`）。
+用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.8**（`versionCode=180`）。
 
-> **源码包不可刷入。** 只有运行 `bash build.sh` 生成的 `block_vivo_ota_v1.6.zip` 才是模块安装包；不要把 GitHub 的 Source code ZIP 直接交给模块管理器安装。
+> **源码包不可刷入。** 只有运行 `bash build.sh` 生成的 `block_vivo_ota_v1.8.zip` 才是模块安装包；不要把 GitHub 的 Source code ZIP 直接交给模块管理器安装。
 
 ## 开源状态与许可证
 
@@ -14,9 +14,11 @@
 
 ## 功能
 
-- 系统更新屏蔽：保留真实版本记录，再生成用于 OTA 屏蔽的版本属性。
+- 系统更新屏蔽：保留真实版本记录，把任意当前版本自动抬升为主版本号相同的未来最大值（例如 `16.1.19.x` / `16.1.20.1` → `16.999.999.999`，兼容带前缀的旧版 `PDxxxx_A_1.20.10` 格式），无需随新版本更新模块即可阻挡后续同主版本 OTA；同时禁用设备上发现的 vivo / iQOO / bbk 更新相关包及自动更新设置，卸载或关闭开关时按记录恢复。
+- 设备支持：面向 **vivo / iQOO 全系** 的通用属性检测，覆盖 Funtouch / OriginOS 多代固件版本属性（`ro.vivo.product.version.incremental`、`ro.vivo.product.version`、`ro.vivo.system.product.version`、`ro.build.version.bbk`、`ro.vivo.build.version.incremental`、`ro.vivo.carton.version`、`ro.vivo.default.version`、`ro.vivo.dyn.*` 等）；内置机型表 `lib/vivo-models.tsv` 按公开型号与固件代号识别 500+ 机型，未命中时回退显示原始型号。
 - 设备异常、数据空间通知状态检测与对应属性配置。
 - 系统完整性相关属性伪装开关。
+- Google 更新屏蔽：合并自 block_gpsu v1.7，禁用 GMS/GSF/Play 商店的 Play 系统更新组件、放弃已暂存的 Mainline 会话并写入 Intent Firewall 规则；支持 WebUI 开关、开机自动应用、卸载时恢复。
 - KernelSU WebUI：功能开关、设备状态和作者信息。
 - `e2ee 强开`：通过原包预编译 Zygisk 组件调整 vivo 服务的设备风险门禁；这**不等于**重新实现加密，也不保证相关服务的安全性、可用性或所有机型兼容。
 
@@ -34,6 +36,7 @@
 
 ```sh
 bash tests/test_vivo_state.sh
+bash tests/test_vivo_ota.sh
 bash tests/test_webui_action.sh
 bash tests/test_customize.sh
 node tests/test_webui_app.mjs
@@ -41,7 +44,7 @@ node tests/test_webui_static.mjs
 bash build.sh
 ```
 
-输出：`block_vivo_ota_v1.6.zip`。构建采用固定文件顺序、时间戳和权限；源码文档、测试与 GitHub 配置不会进入安装包。
+输出：`block_vivo_ota_v1.8.zip`。构建采用固定文件顺序、时间戳和权限；源码文档、测试与 GitHub 配置不会进入安装包。机型表由 `scripts/generate_vivo_models.py` 从公开机型目录生成，运行时可脱离该目录单独使用。
 
 **构建边界：** 当前脚本只打包已提供的文件，不会从源码编译 Zygisk `.so`。在对应源码补齐前，不提供该二进制的源码可重建性保证。
 
