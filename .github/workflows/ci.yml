@@ -25,7 +25,7 @@ jobs:
         run: |
           test -s LICENSE
           grep -q "AGPL-3.0" README.md
-          grep -q "Zygisk 对应源码待补" README.md
+          grep -qE "Zygisk (source code still missing|对应源码待补)" README.md
           python3 -c "import json; p=json.load(open('docs/merge-provenance.json')); assert p['native_source_status'] == 'pending'"
 
       - name: Shell tests

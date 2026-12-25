@@ -34,7 +34,7 @@ The original project provides Google Play System Update blocking functionality f
 
 The original project's contribution is acknowledged and credited. See "Block GPSU source repository" (https://github.com/koushik-111/block_gpsu) for its original implementation and development history.
 
-Zygisk source code still missing: "module/zygisk/arm64-v8a.so" is a precompiled ARM64 component from the original v1.6 package, containing the "E2EEBypassModule" / "zygisk_module_entry" symbols. Its corresponding C/C++ source code and a separate license statement have not yet been obtained.
+Zygisk source code still missing / Zygisk 对应源码待补: "module/zygisk/arm64-v8a.so" is a precompiled ARM64 component from the original v1.6 package, containing the "E2EEBypassModule" / "zygisk_module_entry" symbols. Its corresponding C/C++ source code and a separate license statement have not yet been obtained.
 
 We therefore cannot claim that this component is fully open source, nor can the binary's original license be inferred from this repository's LICENSE alone.
 
