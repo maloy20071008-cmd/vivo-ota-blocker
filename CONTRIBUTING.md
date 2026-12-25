@@ -1,10 +1,10 @@
-# 贡献指南
+# Contributing Guide
 
-本项目公开源码采用 AGPL-3.0。提交者须确认有权贡献所提交内容，并保留已有版权及作者署名。
+This project's public source code is licensed under AGPL-3.0. Contributors must confirm they have the right to submit their contributions and preserve existing copyright notices and author attributions.
 
-1. 先描述所用机型、系统版本、Root / Zygisk 环境和可复现步骤；日志应删除账号、序列号等敏感信息。
-2. 修改 Shell / WebUI 后运行 README 所列全部测试，再运行 `bash build.sh`。
-3. 不把 Source code ZIP 当作可刷入模块，不把主机端模拟结果标为真机验证。
-4. 补充 Zygisk 源码时需提供与现有二进制对应的来源、许可证、可用 NDK 版本、构建步骤及验证方法；不可把无关仓库认作其来源。
+- First, describe your device model, OS version, Root / Zygisk environment, and reproduction steps; redact sensitive information such as accounts and serial numbers from logs.
+- After modifying Shell or WebUI files, run all tests listed in the README, then run `bash build.sh`.
+- Do not treat the source code ZIP as a flashable module, and do not label host-side simulation results as real-device verification.
+- When supplying Zygisk source code, provide the exact source matching the existing binaries, its license, a working NDK version, build steps, and verification methods; do not claim unrelated repositories as its source.
+- **Priority TODOs:** matching Zygisk source code and licensing, native builds, real-device compatibility, and security boundary testing.
 
-优先待办：Zygisk 对应源码与授权、原生构建、真机兼容性、安全边界测试。
