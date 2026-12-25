@@ -4,14 +4,15 @@
 
 # vivo OTA Blocker
 
-用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.9**（`versionCode=190`）。
+用于 vivo / iQOO 的系统更新屏蔽与异常状态修复模块，支持 KernelSU 和 Magisk 安装。当前模块版本为 **v1.10**（`versionCode=200`）。
 
 ## 下载安装
 
-- 最新安装包：[Releases](https://github.com/maloy20071008-cmd/vivo-ota-blocker/releases/latest)（下载 `block_vivo_ota_v1.9.zip` 后在 KernelSU / Magisk Manager 中安装）
+- 最新安装包：[Releases](https://github.com/maloy20071008-cmd/vivo-ota-blocker/releases/latest)（下载 `block_vivo_ota_v1.10.zip` 后在 KernelSU / Magisk Manager 中安装）
 - 完整源码与更新记录：[GitHub 仓库](https://github.com/maloy20071008-cmd/vivo-ota-blocker)
+- 模块更新检测：v1.10 起 `module.prop` 声明 `updateJson`，KernelSU / Magisk 管理器会读取仓库中的 `update.json` 判断是否有新版本并提示下载更新；更新后仍需重启生效
 
-> **源码包不可刷入。** 只有 GitHub Releases 中的 `block_vivo_ota_v1.9.zip` 或运行 `bash build.sh` 生成的 ZIP 才是模块安装包；不要把 GitHub 自动生成的 Source code ZIP 直接交给模块管理器安装。
+> **源码包不可刷入。** 只有 GitHub Releases 中的 `block_vivo_ota_v1.10.zip` 或运行 `bash build.sh` 生成的 ZIP 才是模块安装包；不要把 GitHub 自动生成的 Source code ZIP 直接交给模块管理器安装。
 
 ## 开源状态与许可证
 
@@ -29,6 +30,7 @@
 - 系统完整性相关属性伪装开关。
 - Google 更新屏蔽：合并自 block_gpsu v1.7，禁用 GMS/GSF/Play 商店的 Play 系统更新组件、放弃已暂存的 Mainline 会话并写入 Intent Firewall 规则；支持 WebUI 开关、开机自动应用、卸载时恢复。
 - KernelSU WebUI：功能开关、设备状态和作者信息；右上角支持简体中文 / English / Tiếng Việt / Русский 即时切换，并记住上次选择。
+- 模块在线更新提示：通过 `module.prop` 的 `updateJson` 读取仓库 `update.json`，仅当远端 `versionCode` 更大时在 KernelSU / Magisk 管理器显示新版本、更新日志与下载入口。
 - `e2ee 强开`：通过原包预编译 Zygisk 组件调整 vivo 服务的设备风险门禁；这**不等于**重新实现加密，也不保证相关服务的安全性、可用性或所有机型兼容。
 
 ## 安装与风险
@@ -53,7 +55,9 @@ node tests/test_webui_static.mjs
 bash build.sh
 ```
 
-输出：`block_vivo_ota_v1.9.zip`。构建采用固定文件顺序、时间戳和权限；源码文档、测试与 GitHub 配置不会进入安装包。机型表由 `scripts/generate_vivo_models.py` 从公开机型目录生成，运行时可脱离该目录单独使用。
+输出：`block_vivo_ota_v1.10.zip`。构建采用固定文件顺序、时间戳和权限；源码文档、测试与 GitHub 配置不会进入安装包。机型表由 `scripts/generate_vivo_models.py` 从公开机型目录生成，运行时可脱离该目录单独使用。
+
+发布新版本时先修改 `module/module.prop` 的 `version` 与 `versionCode` 并更新 `CHANGELOG.md`，再运行 `python3 scripts/update_manifest.py` 重新生成 `update.json`；`tests/test_customize.sh` 会以 `--check` 校验清单与模块版本一致，防止忘记更新导致管理器检测不到新版本。
 
 **构建边界：** 当前脚本只打包已提供的文件，不会从源码编译 Zygisk `.so`。在对应源码补齐前，不提供该二进制的源码可重建性保证。
 
@@ -62,8 +66,11 @@ bash build.sh
 ```text
 module/                   模块运行文件、WebUI、预编译 Zygisk 组件
 scripts/deterministic_zip.py  可重复的模块 ZIP 打包器
+scripts/update_manifest.py    根据 module.prop 生成 update.json
 tests/                    Shell 与 WebUI 模拟测试
 docs/                     架构资料、历史设计记录和合并来源
+update.json               模块管理器检查更新使用的清单
+CHANGELOG.md              各版本更新记录（update.json 的 changelog 链接）
 .github/workflows/ci.yml   自动测试与构建
 ```
 

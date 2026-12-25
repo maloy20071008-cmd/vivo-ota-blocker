@@ -17,7 +17,7 @@ v1.5 起新增能力，边界与 v1.4 及更早版本不同：
 
 ```text
 module/
-├── module.prop                         模块元数据和动态描述
+├── module.prop                         模块元数据（含 updateJson）和动态描述
 ├── system.prop                         由状态库生成的覆盖属性
 ├── config.prop                         文件后端配置
 ├── customize.sh                        Manager 安装流程
@@ -39,6 +39,12 @@ module/
 ```
 
 `build.sh` 通过 `scripts/deterministic_zip.py` 将这些 runtime 文件以 ZIP 根目录布局写入 `block_vivo_ota_<version>.zip`（版本号取自 `module.prop`）；`RUNTIME_ROOTS` 必须包含 `zygisk`，否则 e2ee 伴生库会被静默漏打；条目顺序、时间戳、Unix mode 和存储方式固定，因此源文件 mtime 改变不会影响 SHA-256。测试、构建脚本和 `.superpowers` 不会进入安装包。安装时另行原子创建 `real-version`；KSU 写入失败后还会原子创建 `.config-backend` 后端偏好标记。运行期包屏蔽记录 `ota-applied-packages.list`、设置备份目录 `ota-settings-backup` 与 Google 更新组件记录 `gpsu-applied.list` 也都属于运行时状态，不属于发布 ZIP。
+
+## 模块更新提示（v1.10 起）
+
+`module/module.prop` 声明 `updateJson=https://raw.githubusercontent.com/maloy20071008-cmd/vivo-ota-blocker/main/update.json`。KernelSU / Magisk 管理器读取该 JSON 的 `version`、整数 `versionCode`、`zipUrl` 与 `changelog`，仅在远端 `versionCode` 大于已安装值时提示有更新。
+
+`scripts/update_manifest.py` 从 `module.prop` 读取 `version` 与 `versionCode` 生成 `update.json`：`zipUrl` 指向对应 GitHub Release 的 `block_vivo_ota_<version>.zip`，`changelog` 指向 main 分支的 `CHANGELOG.md`。不带参数时重写清单，`--check` 只校验并在缺失或过期时以非零退出（`tests/test_customize.sh` 会调用）。发布顺序为：更新 `module.prop` 与 `CHANGELOG.md`、运行脚本、提交并推送 main 与版本 tag、发布 Release 并上传 ZIP；`update.json` 属仓库发布元数据，不进入安装包。旧版 v1.9 及更早模块没有 `updateJson` 字段，需要手动安装一次 v1.10，之后即可自动检测后续版本。
 
 ## Installation state machine
 
@@ -102,7 +108,7 @@ KernelSU 在能力探测成功时提供 `ksud` 配置后端、WebUI bridge 以�
 | --- | --- |
 | 检测、配置、原子写入、多属性版本恢复、机型表、官方 KSU 环境与跨进程 fallback | `tests/test_vivo_state.sh` |
 | 更新包发现、多用户禁用、设置备份与恢复 | `tests/test_vivo_ota.sh` |
-| 安装选择、升级真实版本、KSU/Magisk 后端、ZIP 清单、mtime 重复构建与 LF | `tests/test_customize.sh` |
+| 安装选择、升级真实版本、KSU/Magisk 后端、ZIP 清单、mtime 重复构建、LF 与 `update.json` 清单一致性 | `tests/test_customize.sh` |
 | 动作白名单、真实版本保留、设备状态转换和属性更新 | `tests/test_webui_action.sh` |
 | 静态 WebUI、原生 callback bridge 与 CSS 契约，以及四语词条/HTML 标记一致性 | `tests/test_webui_static.mjs` |
 | 加载、锁定、保存、失败重试、三符号生命周期、语言切换与持久化 | `tests/test_webui_app.mjs` |

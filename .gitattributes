@@ -6,6 +6,7 @@
 *.js text eol=lf
 *.mjs text eol=lf
 *.py text eol=lf
+*.json text eol=lf
 module/META-INF/** text eol=lf
 *.md text eol=lf
 .gitattributes text eol=lf

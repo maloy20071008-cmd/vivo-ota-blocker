@@ -1,6 +1,7 @@
 id=block_vivo_ota
 name=vivo 系统更新屏蔽与异常修复
-version=v1.9
-versionCode=190
+version=v1.10
+versionCode=200
 author=鱼鱼（后续维护者） | 原作者：酷狗贼
 description=安装后显示当前机型与配置状态
+updateJson=https://raw.githubusercontent.com/maloy20071008-cmd/vivo-ota-blocker/main/update.json

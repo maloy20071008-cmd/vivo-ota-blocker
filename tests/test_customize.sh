@@ -309,6 +309,13 @@ expected_code=$(printf '%s' "${MODULE_VERSION#v}" | awk -F. '{n = $1 * 100 + $2 
 check 'versionCode matches version' "versionCode=$expected_code" "$(sed -n '4p' "$MODULE_DIR/module.prop")"
 check 'module author is present' 'author' "$(sed -n '5p' "$MODULE_DIR/module.prop" | cut -d= -f1)"
 check 'module description is present' 'description' "$(sed -n '6p' "$MODULE_DIR/module.prop" | cut -d= -f1)"
+check 'module updateJson URL' 'updateJson=https://raw.githubusercontent.com/maloy20071008-cmd/vivo-ota-blocker/main/update.json' "$(sed -n '7p' "$MODULE_DIR/module.prop")"
+if python3 "$PROJECT_ROOT/scripts/update_manifest.py" --check >/dev/null; then
+  printf 'PASS  update.json matches module.prop\n'
+else
+  printf 'FAIL  update.json is missing or stale; run scripts/update_manifest.py\n'
+  fail=1
+fi
 check 'default installer config' $'ota_enabled=1\nspace_enabled=0\ndevice_enabled=0\ndevice_ui_locked=0\nintegrity_enabled=1\ne2ee_enabled=1\ngpsu_enabled=1' "$(cat "$MODULE_DIR/config.prop")"
 
 assert_not_contains "$MODULE_DIR/customize.sh" 'get_wechat_'
